@@ -1,0 +1,265 @@
+/* ── Hülle ─────────────────────────────────────────────────────────── */
+
+.wrapper {
+  margin: var(--space-xl) auto;
+  border: 2px solid var(--color-bg-lighter);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-dark);
+  padding: var(--space-lg);
+  max-width: 1100px;
+}
+
+.title {
+  margin: 0 0 var(--space-sm) 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.hinweis {
+  margin: 0 0 var(--space-md) 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--color-gray-light);
+}
+
+/* ── Bedienung ─────────────────────────────────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+
+.button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-light);
+  color: var(--color-fg);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-blue);
+  color: var(--color-blue);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.buttonActive {
+  border-color: var(--color-aqua);
+  color: var(--color-aqua);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.85rem;
+  color: var(--color-gray-light);
+}
+
+.slider {
+  width: 140px;
+}
+
+.wert {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+  font-weight: 600;
+  min-width: 3.2em;
+  display: inline-block;
+}
+
+/* ── Layout ────────────────────────────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.layoutGleich {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.canvas {
+  width: 100%;
+  height: auto;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-md);
+  touch-action: none;
+}
+
+/* ── Statistik ─────────────────────────────────────────────────────── */
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.85rem;
+  color: var(--color-gray-light);
+  border-bottom: 1px solid var(--color-bg-lighter);
+  padding-bottom: var(--space-xs);
+}
+
+.statValue {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+/* ── Balken für Klassenscores ──────────────────────────────────────── */
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 1.4em minmax(0, 1fr) 3.2em;
+  gap: var(--space-xs);
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--color-gray-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  background-color: var(--color-bg-light);
+  border-radius: var(--radius-sm);
+  height: 14px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background-color: var(--color-blue);
+  transition: width 0.15s linear;
+}
+
+.barFillBest {
+  background-color: var(--color-aqua);
+}
+
+/* ── Notiz unter dem Widget ────────────────────────────────────────── */
+
+.note {
+  margin-top: var(--space-md);
+  font-size: 0.8rem;
+  color: var(--color-gray-light);
+  line-height: 1.5;
+}
+
+.formel {
+  margin-top: var(--space-sm);
+  font-size: 0.85rem;
+  color: var(--color-fg);
+}
+
+.warn {
+  color: var(--color-orange, #fe8019);
+}
+
+/* ── Rechenweg, Tabelle, Phasen ────────────────────────────────────── */
+
+.rechnung {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--color-gray-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.reglerGruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--color-bg-lighter);
+}
+
+.tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+}
+
+.tabelle th {
+  font-weight: 600;
+  color: var(--color-gray-light);
+  text-align: center;
+  padding: 2px 4px;
+  border-bottom: 1px solid var(--color-bg-lighter);
+}
+
+.tabelle td {
+  text-align: center;
+  padding: 2px 4px;
+}
+
+.zeileOk td {
+  color: var(--color-aqua);
+}
+
+.zeileFalsch td {
+  color: var(--color-red);
+}
+
+.phasen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.phase {
+  font-size: 0.8rem;
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: var(--radius-sm);
+  color: var(--color-gray-light);
+}
+
+.phaseAktiv {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+  font-weight: 600;
+}
+
+.ok {
+  color: var(--color-aqua);
+}

@@ -33,6 +33,8 @@ const FmsSVGLinienBoss = lazy(() => import("@pages-fms/svg-linien-boss.jsx"));
 const FmsSVGPfade1 = lazy(() => import("@pages-fms/svg-pfade-1.jsx"));
 const FmsSVGPfade2 = lazy(() => import("@pages-fms/svg-pfade-2.jsx"));
 const FmsSVGPfadeBoss = lazy(() => import("@pages-fms/svg-pfade-boss.jsx"));
+const FmsSVGMix = lazy(() => import("@pages-fms/svg-mix.jsx"));
+const FmsSVGEndboss = lazy(() => import("@pages-fms/svg-endboss.jsx"));
 const FmsSVGWip = lazy(() => import("@pages-fms/svg-wip.jsx"));
 const FmsSVG = lazy(() => import("@pages/fms/svg.mdx"));
 const FmsSVGAnimation = lazy(() => import("@pages/fms/svg-animation.mdx"));
@@ -243,6 +245,12 @@ const EFKIAufgabenMCTSHand = lazy(
 const EFKIAufgabenMCTSCode = lazy(
   () => import("@pages-ef/ki-aufgaben-mcts-code.jsx"),
 );
+const EFKINeuronaleNetze = lazy(
+  () => import("@pages-ef/ki-neuronale-netze.jsx"),
+);
+const EFKINeuronaleNetzeRegression = lazy(
+  () => import("@pages-ef/ki-neuronale-netze-regression.jsx"),
+);
 
 const BoxModel = lazy(() => import("../components/BoxModel"));
 const CodePen = lazy(() => import("../components/CodePen"));
@@ -386,23 +394,41 @@ export const routes = [
       },
       {
         path: "/fms/svg-animation-1",
-        element: <FmsSVGWip title="Animationen 1 — Bewegung" />,
+        element: (
+          <FmsSVGWip
+            title="Animationen 1 — Bewegung"
+            worldId="animatia"
+            worldName="Animatia"
+          />
+        ),
       },
       {
         path: "/fms/svg-animation-2",
-        element: <FmsSVGWip title="Animationen 2 — Timing und Pfade" />,
+        element: (
+          <FmsSVGWip
+            title="Animationen 2 — Timing und Pfade"
+            worldId="animatia"
+            worldName="Animatia"
+          />
+        ),
       },
       {
         path: "/fms/svg-animation-boss",
-        element: <FmsSVGWip title="Zwischenboss: Der Zeitgeist" />,
+        element: (
+          <FmsSVGWip
+            title="Zwischenboss: Der Zeitgeist"
+            worldId="animatia"
+            worldName="Animatia"
+          />
+        ),
       },
       {
         path: "/fms/svg-mix",
-        element: <FmsSVGWip title="Gemischte Aufgaben" />,
+        element: <FmsSVGMix />,
       },
       {
         path: "/fms/svg-endboss",
-        element: <FmsSVGWip title="Endboss: Der Vektorfürst" />,
+        element: <FmsSVGEndboss />,
       },
       // Internet und Sicherheit
       { path: "/fms/internet", element: <FmsInternet /> },
@@ -567,6 +593,14 @@ export const routes = [
       {
         path: "ef/ki-aufgaben-mcts-code",
         element: <EFKIAufgabenMCTSCode />,
+      },
+      {
+        path: "ef/ki-neuronale-netze",
+        element: <EFKINeuronaleNetze />,
+      },
+      {
+        path: "ef/ki-neuronale-netze-regression",
+        element: <EFKINeuronaleNetzeRegression />,
       },
       {
         path: "ef/js-aufgaben-algorithmen",

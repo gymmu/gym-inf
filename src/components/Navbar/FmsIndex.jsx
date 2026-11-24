@@ -58,6 +58,8 @@ export default function FmsIndex() {
               <NavLink to="fms/svg-pfade-boss">
                 Zwischenboss: Pfadmeister
               </NavLink>
+              <NavLink to="fms/svg-mix">Übungsarena (SVG)</NavLink>
+              <NavLink to="fms/svg-endboss">Endboss: Vektorfürst</NavLink>
               {showAll && (
                 <>
                   <NavLink to="fms/hardware">Computer Hardware</NavLink>

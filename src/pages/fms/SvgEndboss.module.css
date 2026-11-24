@@ -1,0 +1,67 @@
+/* Endboss von Vektoria — Lebensanzeige und Phasen. */
+
+.bossBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1rem 0 1.5rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border-color-subtle, rgba(146, 131, 116, 0.5));
+  border-radius: 10px;
+  background-color: rgba(211, 134, 155, 0.1);
+}
+
+.bossName {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.life {
+  flex: 1 1 200px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: rgba(60, 56, 54, 0.35);
+  overflow: hidden;
+}
+
+.lifeFill {
+  height: 100%;
+  background: linear-gradient(90deg, #fb4934, #d3869b);
+  transition: width 0.4s ease;
+}
+
+.lifeText {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.phaseHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.phaseBadge {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--color-purple, #d3869b);
+  color: #1d2021;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.phaseDone {
+  background-color: var(--color-green, #b8bb26);
+}
+
+.victory {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--color-green, #b8bb26);
+  border-radius: 10px;
+  background-color: rgba(184, 187, 38, 0.12);
+}

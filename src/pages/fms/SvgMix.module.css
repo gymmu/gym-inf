@@ -1,0 +1,79 @@
+/* Übungsarena von Vektoria — Styles für die Prüfungs-Aufgaben. */
+
+.taskHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.taskBadge {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--color-aqua, #8ec07c);
+  color: #1d2021;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rating {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--color-yellow, #fabd2f);
+  background-color: rgba(250, 189, 47, 0.1);
+  font-size: 0.92rem;
+}
+
+.spoiler {
+  margin: 0.8rem 0;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border-color-subtle, rgba(146, 131, 116, 0.5));
+  border-radius: 8px;
+  background-color: rgba(146, 131, 116, 0.08);
+}
+
+.spoilerSummary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.3rem 0;
+}
+
+.spoilerBody {
+  padding-top: 0.5rem;
+}
+
+.checklist {
+  display: grid;
+  gap: 0.4rem 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li::before {
+  content: "☐ ";
+}
+
+.swatches {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  list-style: none;
+  padding-left: 0;
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chip {
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid #282828;
+  border-radius: 4px;
+  flex: none;
+}

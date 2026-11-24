@@ -182,9 +182,40 @@ export const binariaWorlds = [
         ],
       },
 
-      // --- Geplant: Inhalte entstehen Schritt für Schritt ------------------
-      // Die Kapitel unten sind erst als Übersicht angelegt. Noch nicht
-      // geschriebene Seiten zeigen vorerst die Platzhalterseite an.
+      {
+        id: "uebungsarena",
+        name: "Übungsarena",
+        icon: "🎯",
+        type: "exercise",
+        chapters: [
+          {
+            title: "Gemischte Aufgaben (Prüfungstraining)",
+            path: "/fms/svg-mix",
+          },
+        ],
+      },
+      {
+        id: "vektoria-endboss",
+        name: "Der Vektorfürst",
+        icon: "👑",
+        type: "boss",
+        chapters: [{ title: "Endboss von Vektoria", path: "/fms/svg-endboss" }],
+      },
+    ],
+  },
+  {
+    id: "animatia",
+    name: "Animatia",
+    subtitle: "Bewegung und Animationen (SVG)",
+    description:
+      "Nördlich von Vektoria tickt die Zeit anders: In Animatia lernen die " +
+      "Formen laufen. Hier bringst du SVG-Grafiken in Bewegung.",
+    icon: "🎬",
+    color: "var(--color-red)",
+    accent: "#fb4934",
+    x: 420,
+    y: 140,
+    levels: [
       {
         id: "animationswerkstatt",
         name: "Animationswerkstatt",
@@ -196,7 +227,7 @@ export const binariaWorlds = [
       {
         id: "animationsgipfel",
         name: "Animationsgipfel",
-        icon: "🎬",
+        icon: "🎞️",
         chapters: [
           {
             title: "Animationen 2 — Timing und Pfade",
@@ -215,20 +246,6 @@ export const binariaWorlds = [
             path: "/fms/svg-animation-boss",
           },
         ],
-      },
-      {
-        id: "uebungsarena",
-        name: "Übungsarena",
-        icon: "🎯",
-        type: "exercise",
-        chapters: [{ title: "Gemischte Aufgaben", path: "/fms/svg-mix" }],
-      },
-      {
-        id: "vektoria-endboss",
-        name: "Der Vektorfürst",
-        icon: "👑",
-        type: "boss",
-        chapters: [{ title: "Endboss von Vektoria", path: "/fms/svg-endboss" }],
       },
     ],
   },

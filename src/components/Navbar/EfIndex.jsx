@@ -260,6 +260,28 @@ export default function EfIndex() {
           },
         ]}
       />
+      <WeekSection
+        weekNumber="11"
+        title="Neuronale Netze: Klassifikation"
+        items={[
+          {
+            type: "theorie",
+            to: "ef/ki-neuronale-netze",
+            label: "Theorie: Perzeptron, Ziffernerkennung, tiefe Netze",
+          },
+        ]}
+      />
+      <WeekSection
+        weekNumber="12"
+        title="Neuronale Netze: Gradient Descent und Regression"
+        items={[
+          {
+            type: "theorie",
+            to: "ef/ki-neuronale-netze-regression",
+            label: "Theorie: Gradient Descent und Regression",
+          },
+        ]}
+      />
     </div>
   );
 }
