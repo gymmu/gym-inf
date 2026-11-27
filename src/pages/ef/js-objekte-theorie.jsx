@@ -13,11 +13,11 @@ export default function JSObjekteTheorie() {
 
           <p>
             Objekte sind eines der wichtigsten Datenstrukturen in JavaScript.
-            Sie erlauben uns, komplexe Daten in Form von <strong>Schlüssel-Wert-Paaren</strong>{" "}
-            zu organisieren. In diesem Kapitel lernen wir, wie man Objekte erstellt,
-            auf ihre Eigenschaften zugreift, sie iteriert, neue Objekte erstellt
-            und wie man die spezielle JavaScript-Syntax für Spread und
-            Dekomposition verwendet.
+            Sie erlauben uns, komplexe Daten in Form von{" "}
+            <strong>Schlüssel-Wert-Paaren</strong> zu organisieren. In diesem
+            Kapitel lernen wir, wie man Objekte erstellt, auf ihre Eigenschaften
+            zugreift, sie iteriert, neue Objekte erstellt und wie man die
+            spezielle JavaScript-Syntax für Spread und Dekomposition verwendet.
           </p>
 
           <h3>Lernziele</h3>
@@ -60,9 +60,9 @@ export default function JSObjekteTheorie() {
           <p>
             Ein <strong>Objekt</strong> ist eine Sammlung von{" "}
             <strong>Schlüssel-Wert-Paaren</strong>. Jeder Schlüssel ist ein
-            String (oder Symbol) und jeder Wert kann ein beliebiger JavaScript-Typ
-            sein — eine Zahl, ein String, ein Array, eine Funktion oder sogar ein
-            anderes Objekt.
+            String (oder Symbol) und jeder Wert kann ein beliebiger
+            JavaScript-Typ sein — eine Zahl, ein String, ein Array, eine
+            Funktion oder sogar ein anderes Objekt.
           </p>
           <ul>
             <li>
@@ -146,7 +146,8 @@ console.log(calculator.subtrahiere(10, 4)); // 6
           <h2>Zugriff auf Eigenschaften</h2>
           <p>
             Es gibt zwei Arten, auf die Eigenschaften eines Objekts zuzugreifen:{" "}
-            <strong>Punkt-Notation</strong> und <strong>Klammernotation</strong>.
+            <strong>Punkt-Notation</strong> und <strong>Klammernotation</strong>
+            .
           </p>
         </section>
       </ScrollSection>
@@ -187,8 +188,8 @@ console.log(person.alter);  // 17
         <section>
           <h3>Klammernotation</h3>
           <p>
-            Die Klammernotation wird verwendet, wenn der Schlüssel ein
-            Ausdruck ist oder kein gültiger Bezeichner:
+            Die Klammernotation wird verwendet, wenn der Schlüssel ein Ausdruck
+            ist oder kein gültiger Bezeichner:
           </p>
           <JSTerminal filename="klammer-notation.js">
             {`
@@ -233,8 +234,12 @@ console.log(daten["vornamen"]);        // "Anna"
             <tbody>
               <tr>
                 <td>Syntax</td>
-                <td><code>obj.key</code></td>
-                <td><code>obj["key"]</code></td>
+                <td>
+                  <code>obj.key</code>
+                </td>
+                <td>
+                  <code>obj["key"]</code>
+                </td>
               </tr>
               <tr>
                 <td>Dynamische Schlüssel</td>
@@ -412,22 +417,30 @@ for (const key in obj) {
             </thead>
             <tbody>
               <tr>
-                <td><code>Object.keys()</code></td>
+                <td>
+                  <code>Object.keys()</code>
+                </td>
                 <td>Array von Schlüsseln</td>
                 <td>Wenn Sie die Namen der Eigenschaften brauchen</td>
               </tr>
               <tr>
-                <td><code>Object.values()</code></td>
+                <td>
+                  <code>Object.values()</code>
+                </td>
                 <td>Array von Werten</td>
                 <td>Wenn Sie nur die Werte brauchen</td>
               </tr>
               <tr>
-                <td><code>Object.entries()</code></td>
+                <td>
+                  <code>Object.entries()</code>
+                </td>
                 <td>Array von [key, value]</td>
                 <td>Wenn Sie beide brauchen, z.B. für map/filter</td>
               </tr>
               <tr>
-                <td><code>for...in</code></td>
+                <td>
+                  <code>for...in</code>
+                </td>
                 <td>-</td>
                 <td>Wenn Sie jede Eigenschaft einzeln verarbeiten</td>
               </tr>
@@ -450,16 +463,25 @@ for (const key in obj) {
           </p>
           <ul>
             <li>
-              <strong>Copy:</strong> <code>{"{"}...obj{"}"}</code> erstellt eine
-              flache Kopie
+              <strong>Copy:</strong>{" "}
+              <code>
+                {"{"}...obj{"}"}
+              </code>{" "}
+              erstellt eine flache Kopie
             </li>
             <li>
-              <strong>Extend:</strong> <code>{"{"}...obj, neu: wert{"}"}</code>{" "}
+              <strong>Extend:</strong>{" "}
+              <code>
+                {"{"}...obj, neu: wert{"}"}
+              </code>{" "}
               fügt neue Eigenschaften hinzu
             </li>
             <li>
               <strong>Merge:</strong>{" "}
-              <code>{"{"}...obj1, ...obj2{"}"}</code> verbindet zwei Objekte
+              <code>
+                {"{"}...obj1, ...obj2{"}"}
+              </code>{" "}
+              verbindet zwei Objekte
             </li>
           </ul>
           <p>
@@ -554,27 +576,35 @@ console.log(person.adresse.strasse);
         <section>
           <h2>Dekomposition (Destructuring)</h2>
           <p>
-            Die <strong>Dekomposition</strong> (<code>destructure</code>) ist die{" "}
-            <strong>umgekehrte Operation</strong> zur Spread-Syntax. Statt
+            Die <strong>Dekomposition</strong> (<code>destructure</code>) ist
+            die <strong>umgekehrte Operation</strong> zur Spread-Syntax. Statt
             Eigenschaften zu "expandieren", "extrahieren" wir sie aus einem
             Objekt und weisen sie Variablen zu.
           </p>
           <ul>
             <li>
               <strong>Extrahieren:</strong>{" "}
-              <code>const {"{"} name, alter {"}"} = person;</code>
+              <code>
+                const {"{"} name, alter {"}"} = person;
+              </code>
             </li>
             <li>
               <strong>Umbenennen:</strong>{" "}
-              <code>const {"{"} name: n {"}"} = person;</code>
+              <code>
+                const {"{"} name: n {"}"} = person;
+              </code>
             </li>
             <li>
               <strong>Default-Werte:</strong>{" "}
-              <code>const {"{"} alter = 0 {"}"} = person;</code>
+              <code>
+                const {"{"} alter = 0 {"}"} = person;
+              </code>
             </li>
             <li>
               <strong>Rest-Properties:</strong>{" "}
-              <code>const {"{"} name, ...rest {"}"} = person;</code>
+              <code>
+                const {"{"} name, ...rest {"}"} = person;
+              </code>
             </li>
           </ul>
         </section>
@@ -666,7 +696,8 @@ console.log(ohneTelefon);
         <section>
           <h2>Spread vs. Dekomposition</h2>
           <p>
-            Spread und Dekomposition sind <strong>komplementäre Operationen</strong>:
+            Spread und Dekomposition sind{" "}
+            <strong>komplementäre Operationen</strong>:
           </p>
           <table>
             <thead>
@@ -679,22 +710,38 @@ console.log(ohneTelefon);
             <tbody>
               <tr>
                 <td>Expandieren</td>
-                <td><code>{"{"}...obj{"}"}</code></td>
+                <td>
+                  <code>
+                    {"{"}...obj{"}"}
+                  </code>
+                </td>
                 <td>Objekt → Eigenschaften</td>
               </tr>
               <tr>
                 <td>Extrahieren</td>
-                <td><code>const {"{"} key {"}"} = obj;</code></td>
+                <td>
+                  <code>
+                    const {"{"} key {"}"} = obj;
+                  </code>
+                </td>
                 <td>Eigenschaften → Variable</td>
               </tr>
               <tr>
                 <td>Kopieren</td>
-                <td><code>const kopie = {"{"}...obj{"}"}</code></td>
+                <td>
+                  <code>
+                    const kopie = {"{"}...obj{"}"}
+                  </code>
+                </td>
                 <td>Objekt → neues Objekt</td>
               </tr>
               <tr>
                 <td>Rest-Eigenschaften</td>
-                <td><code>const {"{"} a, ...rest {"}"} = obj;</code></td>
+                <td>
+                  <code>
+                    const {"{"} a, ...rest {"}"} = obj;
+                  </code>
+                </td>
                 <td>Bestimmte → Rest</td>
               </tr>
             </tbody>
@@ -710,8 +757,8 @@ console.log(ohneTelefon);
           <h2>Funktionen die neue Objekte erstellen</h2>
           <p>
             Eine häufige Aufgabe ist es, Funktionen zu schreiben, die basierend
-            auf Eingabeparametern neue Objekte erstellen und zurückgeben. Das ist
-            besonders nützlich für:
+            auf Eingabeparametern neue Objekte erstellen und zurückgeben. Das
+            ist besonders nützlich für:
           </p>
           <ul>
             <li>
@@ -834,7 +881,6 @@ console.log(erwachsene);
         </section>
       </ScrollSection>
 
-
       {/* ══════════════════════════════════════════════════════
           SECTION 24 — Objekte vs. Arrays (Theorie)
           ══════════════════════════════════════════════════════ */}
@@ -861,18 +907,28 @@ console.log(erwachsene);
               </tr>
               <tr>
                 <td>Zugriff</td>
-                <td><code>obj.name</code></td>
-                <td><code>arr[0]</code></td>
+                <td>
+                  <code>obj.name</code>
+                </td>
+                <td>
+                  <code>arr[0]</code>
+                </td>
               </tr>
               <tr>
                 <td>Grösse</td>
                 <td>Dynamisch</td>
-                <td><code>arr.length</code></td>
+                <td>
+                  <code>arr.length</code>
+                </td>
               </tr>
               <tr>
                 <td>Iteration</td>
-                <td><code>Object.keys()</code>, <code>for...in</code></td>
-                <td><code>forEach</code>, <code>map</code></td>
+                <td>
+                  <code>Object.keys()</code>, <code>for...in</code>
+                </td>
+                <td>
+                  <code>forEach</code>, <code>map</code>
+                </td>
               </tr>
               <tr>
                 <td>Beispiel</td>
@@ -901,37 +957,59 @@ console.log(erwachsene);
             <tbody>
               <tr>
                 <td>Objekt erstellen</td>
-                <td><code>{"{"} key: value {"}"}</code></td>
+                <td>
+                  <code>
+                    {"{"} key: value {"}"}
+                  </code>
+                </td>
                 <td>Schlüssel-Wert-Paare speichern</td>
               </tr>
               <tr>
                 <td>Eigenschaft lesen</td>
-                <td><code>obj.key</code> oder <code>obj["key"]</code></td>
+                <td>
+                  <code>obj.key</code> oder <code>obj["key"]</code>
+                </td>
                 <td>Auf Werte zugreifen</td>
               </tr>
               <tr>
                 <td>Eigenschaft setzen</td>
-                <td><code>obj.key = value</code></td>
+                <td>
+                  <code>obj.key = value</code>
+                </td>
                 <td>Werte ändern oder hinzufügen</td>
               </tr>
               <tr>
                 <td>Iterieren</td>
-                <td><code>Object.keys()</code>, <code>for...in</code></td>
+                <td>
+                  <code>Object.keys()</code>, <code>for...in</code>
+                </td>
                 <td>Alle Eigenschaften durchgehen</td>
               </tr>
               <tr>
                 <td>Spread</td>
-                <td><code>{"{"}...obj{"}"}</code></td>
+                <td>
+                  <code>
+                    {"{"}...obj{"}"}
+                  </code>
+                </td>
                 <td>Objekt kopieren/erweitern</td>
               </tr>
               <tr>
                 <td>Dekomposition</td>
-                <td><code>const {"{"} key {"}"} = obj;</code></td>
+                <td>
+                  <code>
+                    const {"{"} key {"}"} = obj;
+                  </code>
+                </td>
                 <td>Werte extrahieren</td>
               </tr>
               <tr>
                 <td>Factory-Funktion</td>
-                <td><code>function create() {"{"} return obj {"}"}</code></td>
+                <td>
+                  <code>
+                    function create() {"{"} return obj {"}"}
+                  </code>
+                </td>
                 <td>Neue Objekte erstellen</td>
               </tr>
             </tbody>
@@ -992,9 +1070,9 @@ console.log(erwachsene);
             <strong>Dekomposition</strong> das Extrahieren von Eigenschaften in
             Variablen erlaubt. Funktionen, die neue Objekte erstellen,{" "}
             <strong>Factory-Funktionen</strong> genannt, sind ein wichtiges
-            Muster, um Objekte nach einem bestimmten Schema zu erzeugen.
-            Spread und Dekomposition sind komplementäre Operationen und gehören
-            zu den mächtigsten Werkzeugen im modernen JavaScript.
+            Muster, um Objekte nach einem bestimmten Schema zu erzeugen. Spread
+            und Dekomposition sind komplementäre Operationen und gehören zu den
+            mächtigsten Werkzeugen im modernen JavaScript.
           </p>
         </section>
       </ScrollSection>

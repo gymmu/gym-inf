@@ -8,9 +8,11 @@ export default function JSAufgabenFunktionenObjekte() {
         <p>
           In diesem Arbeitsauftrag bearbeiten Sie 10 kleine Programmieraufgaben
           zu JavaScript-Objekten. Sie decken die zentralen Konzepte ab:
-          <strong>Objekte erstellen</strong>, <strong>Eigenschaften zugreifen</strong>,
-          <strong>über Objekte iterieren</strong>, <strong>Spread-Syntax</strong>,
-          <strong>Dekomposition</strong> und <strong>Factory-Funktionen</strong>.
+          <strong>Objekte erstellen</strong>,{" "}
+          <strong>Eigenschaften zugreifen</strong>,
+          <strong>über Objekte iterieren</strong>,{" "}
+          <strong>Spread-Syntax</strong>,<strong>Dekomposition</strong> und{" "}
+          <strong>Factory-Funktionen</strong>.
         </p>
         <p>
           <strong>Wichtig:</strong> Es gibt keine Musterlösungen oder
@@ -83,7 +85,8 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
           <p>
             Erstellen Sie ein Objekt <code>person</code> mit den Eigenschaften
             <code>name</code> (String), <code>alter</code> (Zahl),
-            <code>adresse</code> (verschachteltes Objekt mit <code>strasse</code>
+            <code>adresse</code> (verschachteltes Objekt mit{" "}
+            <code>strasse</code>
             und <code>plz</code>) und <code>faecher</code> (Array mit Strings).
             Geben Sie das Objekt mit <code>console.log</code> aus.
           </p>
@@ -94,9 +97,9 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
           <p>
             Definieren Sie ein Objekt <code>produkt</code> mit den Eigenschaften
             <code>name</code>, <code>preis</code>, <code>gewicht</code> und{" "}
-            <code>"erste-kauft"</code> (Schlüssel mit Bindestrich).
-            Lesen Sie alle vier Eigenschaften — zuerst mit Punkt-Notation,
-            anschliessend mit Klammernotation. Ändern Sie den <code>preis</code>
+            <code>"erste-kauft"</code> (Schlüssel mit Bindestrich). Lesen Sie
+            alle vier Eigenschaften — zuerst mit Punkt-Notation, anschliessend
+            mit Klammernotation. Ändern Sie den <code>preis</code>
             um 10% und geben Sie das Ergebnis aus.
           </p>
         </div>
@@ -104,7 +107,8 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
         <div className="aufgabe">
           <h4>Aufgabe 3: Eigenschaften hinzufügen und entfernen</h4>
           <p>
-            Definieren Sie ein Objekt <code>schueler</code> mit den Eigenschaften
+            Definieren Sie ein Objekt <code>schueler</code> mit den
+            Eigenschaften
             <code>name</code> und <code>klasse</code>. Fügen Sie dynamisch die
             Eigenschaften <code>note</code> (Zahl) und <code>telefon</code>
             (String) hinzu. Entfernen Sie anschliessend die Eigenschaft{" "}
@@ -120,8 +124,9 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
             Eigenschaften. Verwenden Sie <code>Object.keys()</code>,
             <code>Object.values()</code> und <code>Object.entries()</code>, um
             die Schlüssel, Werte und Paare zu erhalten. Geben Sie jedes Ergebnis
-            aus. Verwenden Sie <code>forEach</code> über <code>Object.entries()</code>,
-            um <code>"Schlüssel: Wert"</code> auszugeben.
+            aus. Verwenden Sie <code>forEach</code> über{" "}
+            <code>Object.entries()</code>, um <code>"Schlüssel: Wert"</code>{" "}
+            auszugeben.
           </p>
         </div>
 
@@ -129,9 +134,10 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
           <h4>Aufgabe 5: for...in Schleife</h4>
           <p>
             Definieren Sie ein Objekt <code>warenkorb</code> mit mindestens fünf
-            Eigenschaften (jeweils Artikelname als Schlüssel und Preis als Wert).
-            Verwenden Sie eine <code>for...in</code>-Schleife, um alle Artikel
-            und Preise auszugeben. Berechnen Sie gleichzeitig die Gesamtsumme.
+            Eigenschaften (jeweils Artikelname als Schlüssel und Preis als
+            Wert). Verwenden Sie eine <code>for...in</code>-Schleife, um alle
+            Artikel und Preise auszugeben. Berechnen Sie gleichzeitig die
+            Gesamtsumme.
           </p>
         </div>
 
@@ -139,11 +145,12 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
           <h4>Aufgabe 6: Spread — Objekt kopieren und erweitern</h4>
           <p>
             Definieren Sie ein Objekt <code>person</code> mit den Eigenschaften
-            <code>name</code>, <code>alter</code> und <code>stadt</code>. Erstellen
-            Sie mit der Spread-Syntax eine Kopie <code>personNeu</code>. Fügen Sie
-            in der Kopie die neue Eigenschaft <code>beruf</code> hinzu und ändern
-            Sie den <code>alter</code> um 1. Prüfen Sie, dass das Original{" "}
-            <code>person</code> unverändert bleibt.
+            <code>name</code>, <code>alter</code> und <code>stadt</code>.
+            Erstellen Sie mit der Spread-Syntax eine Kopie{" "}
+            <code>personNeu</code>. Fügen Sie in der Kopie die neue Eigenschaft{" "}
+            <code>beruf</code> hinzu und ändern Sie den <code>alter</code> um 1.
+            Prüfen Sie, dass das Original <code>person</code> unverändert
+            bleibt.
           </p>
         </div>
 
@@ -154,7 +161,8 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
             <code>strasse</code>, <code>plz</code>, <code>ort</code>) und{" "}
             <code>kontakt</code> (mit <code>email</code>, <code>telefon</code>).
             Verbinden Sie beide Objekte mit der Spread-Syntax zu einem neuen
-            Objekt <code>profil</code>. Überschreiben Sie dabei den <code>ort</code>
+            Objekt <code>profil</code>. Überschreiben Sie dabei den{" "}
+            <code>ort</code>
             mit einem neuen Wert. Geben Sie das Resultat aus.
           </p>
         </div>
@@ -164,22 +172,25 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
           <p>
             Definieren Sie ein Objekt <code>produkt</code> mit den Eigenschaften
             <code>name</code>, <code>preis</code>, <code>gewicht</code> und{" "}
-            <code>kategorie</code>. Verwenden Sie Dekomposition, um <code>name</code>
+            <code>kategorie</code>. Verwenden Sie Dekomposition, um{" "}
+            <code>name</code>
             und <code>preis</code> direkt in Variablen zu extrahieren.
-            Extrahieren Sie anschliessend nur <code>kategorie</code> und speichern
-            Sie den Rest in <code>rest</code>. Geben Sie alle Ergebnisse aus.
+            Extrahieren Sie anschliessend nur <code>kategorie</code> und
+            speichern Sie den Rest in <code>rest</code>. Geben Sie alle
+            Ergebnisse aus.
           </p>
         </div>
 
         <div className="aufgabe">
           <h4>Aufgabe 9: Factory-Funktion — Objekte erstellen</h4>
           <p>
-            Schreiben Sie eine Factory-Funktion <code>erstelleProdukt(name, preis, kategorie)</code>,
-            die ein Produkt-Objekt zurückgibt mit den Eigenschaften{" "}
-            <code>name</code>, <code>preis</code>, <code>kategorie</code>,{" "}
-            <code>mwst</code> (immer 8.1%) und <code>preisMitMwst</code> (berechnete
-            Funktion, die den Preis mit MwSt. zurückgibt). Erstellen Sie drei
-            verschiedene Produkte und geben Sie sie aus.
+            Schreiben Sie eine Factory-Funktion{" "}
+            <code>erstelleProdukt(name, preis, kategorie)</code>, die ein
+            Produkt-Objekt zurückgibt mit den Eigenschaften <code>name</code>,{" "}
+            <code>preis</code>, <code>kategorie</code>, <code>mwst</code> (immer
+            8.1%) und <code>preisMitMwst</code> (berechnete Funktion, die den
+            Preis mit MwSt. zurückgibt). Erstellen Sie drei verschiedene
+            Produkte und geben Sie sie aus.
           </p>
         </div>
 
@@ -191,11 +202,12 @@ git commit -m "Arbeitsauftrag Objekte bearbeitet"`}
             <code>stadt</code>). Schreiben Sie eine Funktion{" "}
             <code>erwachseneErstellen(pers)</code>, die nur die Personen ab{" "}
             <strong>18</strong> Jahren auswählt und für jede ein neues Objekt
-            erstellt mit:<br />
-            <code>name</code>, <code>stadt</code> und{" "}
-            <code>status</code> (<code>"Erwachsen"</code> oder{" "}
-            <code>"Minderjährig"</code>). Verwenden Sie dabei <code>filter</code>,{" "}
-            <code>map</code> und die Spread-Syntax.
+            erstellt mit:
+            <br />
+            <code>name</code>, <code>stadt</code> und <code>status</code> (
+            <code>"Erwachsen"</code> oder <code>"Minderjährig"</code>).
+            Verwenden Sie dabei <code>filter</code>, <code>map</code> und die
+            Spread-Syntax.
           </p>
         </div>
       </Section>

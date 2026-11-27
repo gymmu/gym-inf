@@ -1,4 +1,5 @@
-import { Math as Tex } from "@components/Katex.jsx";
+import En from "@components/En";
+import { DMath, Math as Tex } from "@components/Katex.jsx";
 import LearningGoals from "@components/LearningGoals";
 import DigitRegression from "@components/neural/DigitRegression";
 import GradientDescent1D from "@components/neural/GradientDescent1D";
@@ -9,7 +10,7 @@ export default function KINeuronaleNetzeRegression() {
   return (
     <>
       <div className="title-slide">
-        <h1>Gradient Descent und Regression</h1>
+        <h1>Gradientenabstieg und Regression</h1>
         <h2>Von Kategorien zu Zahlen</h2>
       </div>
 
@@ -18,12 +19,15 @@ export default function KINeuronaleNetzeRegression() {
         <section>
           <h2>Der Algorithmus</h2>
           <ol>
-            <li>Vorhersage berechnen</li>
             <li>
-              Loss <Tex>{"L"}</Tex> messen
+              Vorhersage <En>prediction</En> berechnen
             </li>
             <li>
-              Gradient <Tex>{"\\partial L / \\partial w"}</Tex> bestimmen
+              Loss <En>loss</En> <Tex>{"L"}</Tex> messen
+            </li>
+            <li>
+              Gradient <En>gradient</En>{" "}
+              <Tex>{"\\partial L / \\partial w"}</Tex> bestimmen
             </li>
             <li>
               <Tex>
@@ -33,7 +37,8 @@ export default function KINeuronaleNetzeRegression() {
             <li>Wiederholen</li>
           </ol>
           <p>
-            Die Lernrate <Tex>{"\\eta"}</Tex> bestimmt die Schrittweite.
+            Die Lernrate <En>learning rate</En> <Tex>{"\\eta"}</Tex> bestimmt
+            die Schrittweite <En>step size</En>.
           </p>
         </section>
       </ScrollSection>
@@ -47,13 +52,12 @@ export default function KINeuronaleNetzeRegression() {
           <p>
             Statt einer Klasse sagen wir eine <strong>Zahl</strong> voraus:{" "}
             <Tex>{"\\hat{y} = wx + b"}</Tex>. Der Loss ist der mittlere
-            quadratische Fehler:
+            quadratische Fehler <En>mean squared error, MSE</En>:
           </p>
+          <DMath>{"L = \\frac{1}{n}\\sum_i (wx_i + b - y_i)^2"}</DMath>
           <p>
-            <Tex>{"L = \\frac{1}{n}\\sum_i (wx_i + b - y_i)^2"}</Tex>
-          </p>
-          <p>
-            Jeder Punkt der Landschaft ist ein Modell. Gradient Descent rollt
+            Jeder Punkt der Fehlerlandschaft <En>loss landscape</En> ist ein
+            Modell. Der Gradientenabstieg <En>gradient descent</En> rollt
             hinunter.
           </p>
         </section>
@@ -66,11 +70,13 @@ export default function KINeuronaleNetzeRegression() {
           <h2>Zwei Details</h2>
           <ul>
             <li>
-              <strong>Lernrate:</strong> zu klein = ewig, zu gross = Ausbrechen.
+              <strong>Lernrate</strong> <En>learning rate</En>: zu klein = ewig,
+              zu gross = Ausbrechen <En>divergence</En>.
             </li>
             <li>
-              <strong>SGD:</strong> ein Schritt pro Beispiel statt pro Datensatz
-              — zittrig, aber viel schneller.
+              <strong>SGD</strong> <En>stochastic gradient descent</En>: ein
+              Schritt pro Beispiel statt pro Datensatz — zittrig, aber viel
+              schneller.
             </li>
           </ul>
         </section>
@@ -95,12 +101,12 @@ export default function KINeuronaleNetzeRegression() {
           <h2>Klassifikation oder Regression?</h2>
           <ul>
             <li>
-              <strong>Kategorien</strong> (Ziffer, Katze/Hund) → Softmax +
-              Cross-Entropy
+              <strong>Kategorien</strong> <En>classification</En> (Ziffer,
+              Katze/Hund) → Softmax + Kreuzentropie <En>cross-entropy</En>
             </li>
             <li>
-              <strong>Zahlen</strong> (Preis, Temperatur, Fläche) → linearer
-              Ausgang + MSE
+              <strong>Zahlen</strong> <En>regression</En> (Preis, Temperatur,
+              Fläche) → linearer Ausgang + MSE
             </li>
           </ul>
           <p>Der Lernalgorithmus bleibt derselbe.</p>
@@ -110,12 +116,14 @@ export default function KINeuronaleNetzeRegression() {
       <LearningGoals>
         <ul>
           <li>
-            Ich kann die Schritte des Gradient-Descent-Algorithmus aufzählen und
-            die Update-Regel aufschreiben.
+            Ich kann die Schritte des Gradientenabstiegs{" "}
+            <En bare>gradient descent</En> aufzählen und die Update-Regel
+            aufschreiben.
           </li>
           <li>
-            Ich kann die Wirkung der Lernrate beschreiben und typische Probleme
-            (zu langsam, Divergenz, lokales Minimum) benennen.
+            Ich kann die Wirkung der Lernrate <En bare>learning rate</En>{" "}
+            beschreiben und typische Probleme (zu langsam, Divergenz, lokales
+            Minimum) benennen.
           </li>
           <li>
             Ich kann erklären, was eine Loss-Landschaft zeigt und wie der

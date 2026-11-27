@@ -477,18 +477,219 @@ svg {
 }
 
 /* ═══════════════════════════════════════════════════
-   ScrollSection — Vollbild-Sektion mit Scroll-Snapping
-   ═══════════════════════════════════════════════════ */
-.scroll-section {
-  min-height: 100vh;
+   ScrollSection — Diashow: genau eine Sektion sichtbar
+   ═══════════════════════════════════════════════════
+
+   Prinzip:
+   - Der Scroll-Container ist <main class="content-grid">.
+   - Enthält eine Seite Slides, wird der Container zum Size-Container
+     und bekommt mandatory Scroll-Snapping.
+   - Jede Sektion ist EXAKT so hoch wie der sichtbare Bereich (100cqh),
+     niemals höher. Dadurch kann nie ein Teil der Nachbarsektion
+     mitgescrollt werden — auch nicht bei kleiner Auflösung oder Zoom.
+   - Passt der Inhalt nicht, scrollt der Inhalt INNERHALB der Sektion.
+*/
+
+main.content-grid:has(> .scroll-section) {
+  container-type: size;
+  container-name: deck;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+}
+
+.scroll-section,
+main.content-grid:has(> .scroll-section) > .title-slide {
+  /* Fallback, falls cqh nicht greift (kein Size-Container) */
+  height: var(--body-height);
+  max-height: var(--body-height);
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: visible;
-  border-bottom: 1px solid hsl(from var(--color-fg) h s calc(l - 60) / 0.15);
+  overflow: hidden;
+  position: relative;
+  padding-block: clamp(0.5rem, 2.5cqh, 2rem);
+  padding-bottom: clamp(1.5rem, 5cqh, 3rem);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  border: 0;
+}
+
+/* ── Trennung zwischen den Slides ──────────────────── */
+
+/* Linie am unteren Rand jeder Slide */
+.scroll-section::after,
+main.content-grid:has(> .scroll-section) > .title-slide::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-yellow) 15%,
+    var(--color-yellow) 85%,
+    transparent 100%
+  );
+  opacity: 0.45;
+}
+
+/* Pfeil-Hinweis, solange noch eine Slide folgt */
+.scroll-section:has(+ .scroll-section)::before,
+main.content-grid:has(> .scroll-section)
+  > .title-slide:has(+ .scroll-section)::before {
+  content: "\25BE";
+  position: absolute;
+  bottom: 0.15rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  line-height: 1;
+  font-size: 1.1rem;
+  color: var(--color-yellow);
+  background-color: var(--color-bg);
+  padding: 0 0.6rem;
+  opacity: 0.75;
+  animation: slide-hint 2.4s ease-in-out infinite;
+}
+
+@keyframes slide-hint {
+  0%,
+  100% {
+    translate: -50% 0;
+  }
+  50% {
+    translate: -50% 25%;
+  }
+}
+
+@container deck (min-height: 1px) {
+  .scroll-section,
+  .title-slide {
+    height: 100cqh;
+    max-height: 100cqh;
+  }
 }
 
 .scroll-section-content {
   width: 100%;
+  max-height: 100%;
+  /* KEIN overflow-y: auto — sonst fängt der Textbereich das Mausrad ab und
+     die Seite scrollt nicht weiter. Zu langer Inhalt wird stattdessen von
+     ScrollSection.jsx automatisch verkleinert. */
+  overflow: hidden;
+}
+
+.scroll-section-fit {
+  width: 100%;
+}
+
+/* Letzte Reserve: Inhalt passt auch stark verkleinert nicht. */
+.scroll-section-content--scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-inline-end: 0.25rem;
+}
+
+/* ── Parallax / Übergang zwischen den Slides ────────
+   Scroll-gesteuerte Animation (Chrome/Edge 115+, Safari 26+).
+   Beim Hereinscrollen fährt der Inhalt leicht nach oben und blendet auf,
+   beim Herausscrollen wieder weg — so sieht man, dass man weitergeht.
+   Browser ohne Unterstützung zeigen die Slides einfach statisch. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-section > .scroll-section-content,
+    main.content-grid:has(> .scroll-section) > .title-slide > * {
+      animation: slide-parallax linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+      will-change: transform, opacity;
+    }
+
+    /* Überschriften bewegen sich etwas stärker als der Fliesstext */
+    .scroll-section > .scroll-section-content > section > h2 {
+      animation: slide-parallax-titel linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+@keyframes slide-parallax {
+  0% {
+    opacity: 0;
+    transform: translateY(12%) scale(0.98);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12%) scale(0.98);
+  }
+}
+
+@keyframes slide-parallax-titel {
+  0% {
+    transform: translateY(25%);
+  }
+  30%,
+  70% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-25%);
+  }
+}
+
+/* Abstände innerhalb einer Slide kompakter als im Fliesstext */
+.scroll-section-content > section > :first-child {
+  margin-top: 0;
+}
+
+.scroll-section-content > section > :last-child {
+  margin-bottom: 0;
+}
+
+.scroll-section-content h2 {
+  margin-top: 0;
+}
+
+/* Titel-Slide */
+main.content-grid:has(> .scroll-section) > .title-slide {
+  text-align: center;
+  gap: 0.5rem;
+}
+
+/* Kleine Bildschirme / starker Zoom: Inhalt verkleinern, damit mehr passt */
+@media (height < 800px) {
+  .scroll-section {
+    font-size: 0.94rem;
+  }
+}
+
+@media (height < 640px) {
+  .scroll-section {
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+}
+
+/* Alles, was nach den Slides kommt (z.B. ChapterRating), bleibt
+   trotz mandatory Snapping erreichbar. */
+main.content-grid:has(> .scroll-section)
+  > *:not(.scroll-section):not(.title-slide) {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.content-grid:has(> .scroll-section) {
+    scroll-behavior: auto;
+  }
 }

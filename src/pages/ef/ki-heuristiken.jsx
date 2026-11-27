@@ -1,10 +1,12 @@
 import DataTable from "@components/DataTable/DataTable";
+import En from "@components/En";
 import AlgoTable from "@components/graph-search/AlgoTable";
 import GridSearchRace from "@components/graph-search/GridSearchRace";
 import HeuristicTree from "@components/graph-search/HeuristicTree";
 import PuzzleBoard from "@components/graph-search/PuzzleBoard";
 import PuzzleSearch from "@components/graph-search/PuzzleSearch";
 import StateSpace from "@components/graph-search/StateSpace";
+import { DMath, Math as Tex } from "@components/Katex.jsx";
 import LearningGoals from "@components/LearningGoals";
 import ScrollSection from "@components/ScrollSection";
 
@@ -30,9 +32,9 @@ export default function KIHeuristiken() {
           <h2>Wo wir stehen</h2>
           <p>
             Letzte Woche haben alle unsere Algorithmen dasselbe gemacht: Knoten
-            aus der <strong>Grenze</strong> holen, expandieren, Nachfolger
-            zurücklegen. Der einzige Unterschied war die Frage, <em>welchen</em>{" "}
-            Knoten sie als Nächstes nehmen:
+            aus der <strong>Grenze</strong> <En>frontier</En> holen, expandieren{" "}
+            <En>expand</En>, Nachfolger zurücklegen. Der einzige Unterschied war
+            die Frage, <em>welchen</em> Knoten sie als Nächstes nehmen:
           </p>
           <ul>
             <li>
@@ -47,11 +49,11 @@ export default function KIHeuristiken() {
             </li>
           </ul>
           <p>
-            Alle drei sind <strong>blind</strong>: Sie wissen nicht, ob eine
-            Stellung dem Ziel näher ist als eine andere. Sie sehen nur, was
-            hinter ihnen liegt. Deshalb expandiert BFS auf der 14-Zug-Stellung
-            rund 2'900 Knoten — obwohl ein Mensch dort oft in 20 Zügen durch
-            ist.
+            Alle drei sind <strong>blind</strong> <En>uninformed search</En>:
+            Sie wissen nicht, ob eine Stellung dem Ziel näher ist als eine
+            andere. Sie sehen nur, was hinter ihnen liegt. Deshalb expandiert
+            BFS auf der 14-Zug-Stellung rund 2'900 Knoten — obwohl ein Mensch
+            dort oft in 20 Zügen durch ist.
           </p>
           <p>
             Sie selbst haben beim Spielen von Hand nie blind gesucht. Sie haben
@@ -94,9 +96,9 @@ export default function KIHeuristiken() {
           </ul>
           <p>
             Die Heuristik <code>h</code> ist hier die{" "}
-            <strong>Manhattan-Distanz</strong> zum Ziel: wie viele Felder man
-            noch waagrecht und senkrecht zurücklegen müsste, wenn keine Wände im
-            Weg wären.
+            <strong>Manhattan-Distanz</strong> <En>Manhattan distance</En> zum
+            Ziel: wie viele Felder man noch waagrecht und senkrecht zurücklegen
+            müsste, wenn keine Wände im Weg wären.
           </p>
         </section>
       </ScrollSection>
@@ -146,9 +148,9 @@ export default function KIHeuristiken() {
             Die Heuristik <code>h(state)</code>
           </h2>
           <p>
-            Eine <strong>Heuristik</strong> ist eine Funktion, die zu jedem
-            Zustand schätzt, wie weit es von dort <em>noch</em> bis zum Ziel
-            ist:
+            Eine <strong>Heuristik</strong> <En>heuristic</En> ist eine
+            Funktion, die zu jedem Zustand schätzt, wie weit es von dort{" "}
+            <em>noch</em> bis zum Ziel ist:
           </p>
           <p>
             Sie bekommt einen Zustand und liefert eine Zahl <code>≥ 0</code>{" "}
@@ -165,17 +167,17 @@ export default function KIHeuristiken() {
           <ul>
             <li>
               <strong>
-                h<sub>1</sub> — falsche Plätze:
+                h<sub>1</sub> — falsche Plätze
               </strong>{" "}
-              Wie viele Steine liegen nicht dort, wo sie hingehören? (Das leere
-              Feld zählt nicht mit.)
+              <En>misplaced tiles</En>: Wie viele Steine liegen nicht dort, wo
+              sie hingehören? (Das leere Feld zählt nicht mit.)
             </li>
             <li>
               <strong>
-                h<sub>2</sub> — Manhattan-Distanz:
+                h<sub>2</sub> — Manhattan-Distanz
               </strong>{" "}
-              Wie weit muss jeder Stein mindestens laufen — Zeilen- plus
-              Spaltenabstand, aufsummiert?
+              <En>Manhattan distance</En>: Wie weit muss jeder Stein mindestens
+              laufen — Zeilen- plus Spaltenabstand, aufsummiert?
             </li>
           </ul>
           <p>
@@ -199,9 +201,10 @@ export default function KIHeuristiken() {
           <h2>Woher nimmt man eine Heuristik?</h2>
           <p>
             Nicht aus dem Bauch. Der übliche Trick heisst{" "}
-            <strong>Relaxation</strong>: Man lässt eine Regel des Problems weg
-            und löst das einfachere Problem exakt. Dessen Lösung ist nie länger
-            als die echte — und damit eine brauchbare Schätzung.
+            <strong>Relaxation</strong> <En>problem relaxation</En>: Man lässt
+            eine Regel des Problems weg und löst das einfachere Problem exakt.
+            Dessen Lösung ist nie länger als die echte — und damit eine
+            brauchbare Schätzung.
           </p>
           <ul>
             <li>
@@ -247,8 +250,9 @@ export default function KIHeuristiken() {
           <p>
             Der naheliegendste Einfall: Nimm immer den Knoten aus der Grenze,
             der am <em>nächsten</em> am Ziel zu sein scheint — also den mit dem
-            kleinsten <code>h</code>. Das ist{" "}
-            <strong>Greedy Best-First Search</strong>, «gierige Bestensuche».
+            kleinsten <code>h</code>. Das ist die{" "}
+            <strong>gierige Bestensuche</strong>{" "}
+            <En>greedy best-first search, GBFS</En>.
           </p>
           <p>
             Es ist derselbe Algorithmus wie immer — dieselbe Schleife, dieselbe
@@ -289,9 +293,7 @@ export default function KIHeuristiken() {
             Greedy schaut nur nach vorne, UCS nur nach hinten. A<sup>*</sup>{" "}
             (gesprochen «A-Stern») macht beides gleichzeitig:
           </p>
-          <p>
-            <strong>f(n) = g(n) + h(n)</strong>
-          </p>
+          <DMath>{"f(n) = g(n) + h(n)"}</DMath>
           <ul>
             <li>
               <code>g(n)</code> — was uns der Weg vom Start bis <code>n</code>{" "}
@@ -376,14 +378,16 @@ export default function KIHeuristiken() {
           ══════════════════════════════════════════════════════ */}
       <ScrollSection area="content">
         <section>
-          <h2>Eigenschaft 1: zulässig (admissible)</h2>
+          <h2>
+            Eigenschaft 1: zulässig <En>admissible</En>
+          </h2>
           <p>
             Eine Heuristik heisst <strong>zulässig</strong>, wenn sie{" "}
             <strong>nie zu viel schätzt</strong>:
           </p>
-          <p style={{ textAlign: "center", fontSize: "1.2rem" }}>
-            <code>h(n) ≤ h*(n)</code> für alle Zustände <code>n</code>
-          </p>
+          <DMath>
+            {"h(n) \\le h^{*}(n) \\quad \\text{für alle Zustände } n"}
+          </DMath>
           <p>
             Dabei ist <code>h*(n)</code> der tatsächliche Restweg — den kennen
             wir natürlich nicht, sonst müssten wir nicht suchen. Eine zulässige
@@ -442,14 +446,14 @@ export default function KIHeuristiken() {
 
       <ScrollSection area="content">
         <section>
-          <h2>Eigenschaft 2: konsistent (monoton)</h2>
+          <h2>
+            Eigenschaft 2: konsistent (monoton) <En>consistent / monotone</En>
+          </h2>
           <p>
             Etwas strenger ist die <strong>Konsistenz</strong>. Sie verlangt,
             dass die Schätzung entlang jeder Kante nicht zu schnell fällt:
           </p>
-          <p style={{ textAlign: "center", fontSize: "1.2rem" }}>
-            <code>h(n) ≤ cost(n, n′) + h(n′)</code>
-          </p>
+          <DMath>{"h(n) \\le \\operatorname{cost}(n, n') + h(n')"}</DMath>
           <p>
             Dabei ist <code>n</code> der aktuelle Knoten und <code>n′</code> («n
             Strich») ein direkter <strong>Nachfolger</strong> von <code>n</code>
@@ -473,8 +477,8 @@ export default function KIHeuristiken() {
           <p>
             Ist <code>h</code> nur zulässig, aber nicht konsistent, kann man
             einen Knoten später auf einem billigeren Weg wiederfinden. Dann muss
-            man ihn erneut in die Grenze legen («reopening»), sonst verliert man
-            die Optimalität. Praktisch gilt:{" "}
+            man ihn erneut in die Grenze legen <En>reopening</En>, sonst
+            verliert man die Optimalität. Praktisch gilt:{" "}
             <em>Jede konsistente Heuristik ist zulässig</em>, und fast alle
             Heuristiken, die aus einer Relaxation entstehen, sind automatisch
             konsistent — auch unsere beiden.
@@ -496,13 +500,20 @@ export default function KIHeuristiken() {
 
       <ScrollSection area="content">
         <section>
-          <h2>Eigenschaft 3: Dominanz — je grösser, desto besser</h2>
+          <h2>
+            Eigenschaft 3: Dominanz <En>dominance</En> — je grösser, desto
+            besser
+          </h2>
           <p>
-            Zwei zulässige Heuristiken vergleicht man so: <code>h₂</code>{" "}
-            <strong>dominiert</strong> <code>h₁</code>, wenn{" "}
-            <code>h₂(n) ≥ h₁(n)</code> für alle <code>n</code> gilt. Die
-            grössere zulässige Heuristik ist immer die bessere — sie ist näher
-            an der Wahrheit und schneidet mehr Zweige weg.
+            Zwei zulässige Heuristiken vergleicht man so: <Tex>{"h_2"}</Tex>{" "}
+            <strong>dominiert</strong> <Tex>{"h_1"}</Tex>, wenn gilt:
+          </p>
+          <DMath>
+            {"h_2(n) \\ge h_1(n) \\quad \\text{für alle Zustände } n"}
+          </DMath>
+          <p>
+            Die grössere zulässige Heuristik ist immer die bessere — sie ist
+            näher an der Wahrheit und schneidet mehr Zweige weg.
           </p>
           <p>
             Die Manhattan-Distanz dominiert die falschen Plätze: Jeder Stein am
@@ -569,9 +580,10 @@ export default function KIHeuristiken() {
           </p>
           <ul>
             <li>
-              <strong>Maximum:</strong> <code>h(n) = max(h₁(n), h₂(n))</code>.
-              Sind beide zulässig (bzw. konsistent), ist das Maximum es auch —
-              und es dominiert beide. Für A<sup>*</sup> der sichere Weg.
+              <strong>Maximum</strong> <En>max combination</En>:{" "}
+              <code>h(n) = max(h₁(n), h₂(n))</code>. Sind beide zulässig (bzw.
+              konsistent), ist das Maximum es auch — und es dominiert beide. Für
+              A<sup>*</sup> der sichere Weg.
             </li>
             <li>
               <strong>Summe:</strong> <code>h₁(n) + h₂(n)</code> ist grösser,
@@ -579,9 +591,9 @@ export default function KIHeuristiken() {
               ist weg.
             </li>
             <li>
-              <strong>Abwechseln:</strong> pro Heuristik eine eigene Grenze
-              führen und reihum einmal aus der einen, einmal aus der anderen
-              expandieren («alternation»).
+              <strong>Abwechseln</strong> <En>alternation</En>: pro Heuristik
+              eine eigene Grenze führen und reihum einmal aus der einen, einmal
+              aus der anderen expandieren.
             </li>
           </ul>
           <p>
@@ -597,12 +609,12 @@ export default function KIHeuristiken() {
               </em>
             </a>{" "}
             (ICAPS 2010). Ihr Befund: Wenn man nur <strong>irgendeine</strong>{" "}
-            Lösung schnell will («satisficing»), ist das Abwechseln zwischen den
-            Heuristiken deutlich besser, als sie zu einem einzigen Wert zu
-            verrechnen. Der Grund ist anschaulich: Jede Heuristik hat ihre
-            eigenen blinden Flecken («Plateaus»), in denen sie die Suche in die
-            Irre führt. Steckt die eine fest, zieht die andere die Suche wieder
-            heraus.
+            Lösung schnell will <En>satisficing</En>, ist das Abwechseln
+            zwischen den Heuristiken deutlich besser, als sie zu einem einzigen
+            Wert zu verrechnen. Der Grund ist anschaulich: Jede Heuristik hat
+            ihre eigenen blinden Flecken («Plateaus»), in denen sie die Suche in
+            die Irre führt. Steckt die eine fest, zieht die andere die Suche
+            wieder heraus.
           </p>
           <p>
             Wichtig für uns: Das gilt für die Suche <em>ohne</em>{" "}
@@ -711,9 +723,10 @@ export default function KIHeuristiken() {
           </h2>
           <ul>
             <li>
-              <strong>Computerspiele:</strong> Jede Einheit, die auf einem
-              Raster um Hindernisse läuft, benutzt A<sup>*</sup> — Heuristik ist
-              meist die Manhattan- oder Luftliniendistanz.
+              <strong>Computerspiele</strong> <En>pathfinding</En>: Jede
+              Einheit, die auf einem Raster um Hindernisse läuft, benutzt A
+              <sup>*</sup> — Heuristik ist meist die Manhattan- oder
+              Luftliniendistanz.
             </li>
             <li>
               <strong>Roboter:</strong> Pfadplanung auf einer Karte, oft mit
@@ -769,8 +782,9 @@ export default function KIHeuristiken() {
             Heuristik den kürzesten Weg findet.
           </li>
           <li>
-            Ich kann begründen, warum von zwei zulässigen Heuristiken die
-            grössere die bessere ist (Dominanz).
+            Ich kann begründen, warum von zwei zulässigen{" "}
+            <En bare>admissible</En> Heuristiken die grössere die bessere ist
+            (Dominanz <En bare>dominance</En>).
           </li>
           <li>
             Ich kann A<sup>*</sup> und Greedy Best-First in bestehenden Code

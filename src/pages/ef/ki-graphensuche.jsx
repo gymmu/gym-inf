@@ -1,4 +1,5 @@
 import CodeBlock from "@components/CodeBlock";
+import En from "@components/En";
 import AlgoTable from "@components/graph-search/AlgoTable";
 import PancakeSpace from "@components/graph-search/PancakeSpace";
 import PuzzleBoard from "@components/graph-search/PuzzleBoard";
@@ -6,6 +7,7 @@ import PuzzleSearch from "@components/graph-search/PuzzleSearch";
 import StateSpace from "@components/graph-search/StateSpace";
 import Successors from "@components/graph-search/Successors";
 import TreeVsGraph from "@components/graph-search/TreeVsGraph";
+import { Math as Tex } from "@components/Katex.jsx";
 import LearningGoals from "@components/LearningGoals";
 import ScrollSection from "@components/ScrollSection";
 
@@ -29,10 +31,10 @@ export default function KIGraphensuche() {
           <h2>KI ohne Lernen</h2>
           <p>
             Wenn heute von KI die Rede ist, meint man fast immer{" "}
-            <strong>maschinelles Lernen</strong>: ein System, das aus Daten
-            Muster zieht. Die KI, die Schach spielt, eine Route plant oder ein
-            Rätsel löst, funktioniert anders. Sie lernt nichts. Sie{" "}
-            <strong>sucht</strong>.
+            <strong>maschinelles Lernen</strong> <En>machine learning</En>: ein
+            System, das aus Daten Muster zieht. Die KI, die Schach spielt, eine
+            Route plant oder ein Rätsel löst, funktioniert anders. Sie lernt
+            nichts. Sie <strong>sucht</strong>.
           </p>
           <p>
             Wir schauen uns das an einem einzigen Beispiel an, das wir die ganze
@@ -56,8 +58,9 @@ export default function KIGraphensuche() {
           <p>
             Genau das macht ein Suchalgorithmus auch — nur ohne Intuition, dafür
             unermüdlich und systematisch. Damit er das kann, müssen wir drei
-            Dinge sauber aufschreiben: <strong>Zustand</strong>,{" "}
-            <strong>Aktion</strong> und <strong>Ziel</strong>.
+            Dinge sauber aufschreiben: <strong>Zustand</strong> <En>state</En>,{" "}
+            <strong>Aktion</strong> <En>action</En> und <strong>Ziel</strong>{" "}
+            <En>goal</En>.
           </p>
         </section>
       </ScrollSection>
@@ -69,10 +72,11 @@ export default function KIGraphensuche() {
         <section>
           <h2>Der Zustand</h2>
           <p>
-            Ein <strong>Zustand</strong> ist eine vollständige Momentaufnahme:
-            alles, was man wissen muss, um weiterzuspielen. Beim Schiebepuzzle
-            ist das die Position jedes Steins — mehr nicht. Wie viele Züge wir
-            schon gemacht haben, gehört <em>nicht</em> zum Zustand.
+            Ein <strong>Zustand</strong> <En>state</En> ist eine vollständige
+            Momentaufnahme: alles, was man wissen muss, um weiterzuspielen. Beim
+            Schiebepuzzle ist das die Position jedes Steins — mehr nicht. Wie
+            viele Züge wir schon gemacht haben, gehört <em>nicht</em> zum
+            Zustand.
           </p>
           <CodeBlock lang="javascript" filename="zustand.js">
             {`// Die Stellung
@@ -112,10 +116,10 @@ console.log(isGoal(state)); // false`}
         <section>
           <h2>Aktionen und Nachfolger</h2>
           <p>
-            Eine <strong>Aktion</strong> führt von einem Zustand in einen
-            anderen. Beim Schiebepuzzle schiebt sie einen Stein ins leere Feld.
-            Je nachdem, wo das leere Feld liegt, gibt es unterschiedlich viele
-            Möglichkeiten:
+            Eine <strong>Aktion</strong> <En>action</En> führt von einem Zustand
+            in einen anderen. Beim Schiebepuzzle schiebt sie einen Stein ins
+            leere Feld. Je nachdem, wo das leere Feld liegt, gibt es
+            unterschiedlich viele Möglichkeiten:
           </p>
           <ul>
             <li>leeres Feld in der Ecke: 2 Züge</li>
@@ -124,9 +128,10 @@ console.log(isGoal(state)); // false`}
           </ul>
           <p>
             Im Schnitt sind das etwa 3 — der <strong>Verzweigungsgrad</strong>{" "}
-            <code>b</code>. Die Funktion <code>successors(state)</code> liefert
-            alle Nachfolger auf einmal. Probieren Sie sie unten aus: Jeder Klick
-            ist ein Zug, jeder Zug erzeugt eine neue Liste von Möglichkeiten.
+            <En>branching factor</En> <code>b</code>. Die Funktion{" "}
+            <code>successors(state)</code> liefert alle Nachfolger auf einmal.
+            Probieren Sie sie unten aus: Jeder Klick ist ein Zug, jeder Zug
+            erzeugt eine neue Liste von Möglichkeiten.
           </p>
         </section>
       </ScrollSection>
@@ -181,8 +186,9 @@ console.log(isGoal(state)); // false`}
           <h2>Der Zustandsraum</h2>
           <p>
             Alle erreichbaren Zustände zusammen bilden den{" "}
-            <strong>Zustandsraum</strong>. Er ist ein <strong>Graph</strong>:
-            Knoten sind Stellungen, Kanten sind Züge.
+            <strong>Zustandsraum</strong> <En>state space</En>. Er ist ein{" "}
+            <strong>Graph</strong> <En>graph</En>: Knoten sind Stellungen,
+            Kanten sind Züge.
           </p>
           <p>
             Beim 3×3-Puzzle gibt es <code>9! = 362'880</code> Anordnungen. Davon
@@ -256,20 +262,22 @@ console.log(isGoal(state)); // false`}
           </p>
           <ul>
             <li>
-              <strong>Zustand:</strong> die Reihenfolge der Grössen, z. B.{" "}
-              <code>[3,1,4,2]</code> — oben die 3, unten die 2.
+              <strong>Zustand</strong> <En>state</En>: die Reihenfolge der
+              Grössen, z. B. <code>[3,1,4,2]</code> — oben die 3, unten die 2.
             </li>
             <li>
-              <strong>Aktion:</strong> <code>wende k</code> dreht die obersten{" "}
-              <code>k</code> Pfannkuchen um.
+              <strong>Aktion</strong> <En>action</En>: <code>wende k</code>{" "}
+              dreht die obersten <code>k</code> Pfannkuchen um.
             </li>
             <li>
-              <strong>Verzweigungsgrad:</strong> immer genau <code>n − 1</code>{" "}
-              — bei vier Pfannkuchen also 3, egal wie der Stapel aussieht.
+              <strong>Verzweigungsgrad</strong> <En>branching factor</En>: immer
+              genau <code>n − 1</code> — bei vier Pfannkuchen also 3, egal wie
+              der Stapel aussieht.
             </li>
             <li>
-              <strong>Zustandsraum:</strong> alle Reihenfolgen, also{" "}
-              <code>n!</code> — bei fünf Pfannkuchen 120 Stück.
+              <strong>Zustandsraum</strong> <En>state space</En>: alle
+              Reihenfolgen, also <code>n!</code> — bei fünf Pfannkuchen 120
+              Stück.
             </li>
           </ul>
           <p>
@@ -289,8 +297,9 @@ console.log(isGoal(state)); // false`}
           <h2>Suchbaum ist nicht Zustandsraum</h2>
           <p>
             Wenn wir vom Start aus alle Züge aufklappen, entsteht ein{" "}
-            <strong>Suchbaum</strong>. Darin kommt dieselbe Stellung immer
-            wieder vor — jeder Zug lässt sich ja sofort rückgängig machen:
+            <strong>Suchbaum</strong> <En>search tree</En>. Darin kommt dieselbe
+            Stellung immer wieder vor — jeder Zug lässt sich ja sofort
+            rückgängig machen:
           </p>
           <TreeVsGraph title="Derselbe Ausschnitt — einmal als Baum, einmal als Graph" />
           <p>
@@ -311,20 +320,21 @@ console.log(isGoal(state)); // false`}
           <p>Jede Graphensuche verwaltet genau zwei Mengen:</p>
           <ul>
             <li>
-              <strong>Grenze</strong> (<em>frontier</em>) — Zustände, die wir
+              <strong>Grenze</strong> <En>frontier</En> — Zustände, die wir
               kennen, aber noch nicht untersucht haben. Der Rand unseres
               Wissens.
             </li>
             <li>
-              <strong>Besucht</strong> (<em>visited</em>) — Zustände, die wir
-              bereits abgehakt haben. Ohne diese Menge dreht sich die Suche im
-              Kreis.
+              <strong>Besucht</strong> <En>visited / closed set</En> — Zustände,
+              die wir bereits abgehakt haben. Ohne diese Menge dreht sich die
+              Suche im Kreis.
             </li>
           </ul>
           <p>
-            Dazu merkt sich jeder Knoten seinen <strong>Vorgänger</strong>. Erst
-            dadurch können wir am Schluss den Weg rückwärts zusammensetzen — die
-            Suche findet ja nicht «den Weg», sondern nur den Zielknoten.
+            Dazu merkt sich jeder Knoten seinen <strong>Vorgänger</strong>{" "}
+            <En>parent</En>. Erst dadurch können wir am Schluss den Weg
+            rückwärts zusammensetzen — die Suche findet ja nicht «den Weg»,
+            sondern nur den Zielknoten.
           </p>
         </section>
       </ScrollSection>
@@ -365,12 +375,14 @@ console.log(isGoal(state)); // false`}
           ══════════════════════════════════════════════════════ */}
       <ScrollSection>
         <section>
-          <h2>Breitensuche (BFS)</h2>
+          <h2>
+            Breitensuche <En>breadth-first search, BFS</En>
+          </h2>
           <p>
-            Die Grenze ist eine <strong>Warteschlange</strong> (FIFO): Wer
-            zuerst gefunden wurde, wird zuerst untersucht. Dadurch wird der
-            Graph in Ringen abgearbeitet — zuerst alle Stellungen nach einem
-            Zug, dann alle nach zwei Zügen, und so weiter.
+            Die Grenze ist eine <strong>Warteschlange</strong> <En>queue</En>{" "}
+            (FIFO): Wer zuerst gefunden wurde, wird zuerst untersucht. Dadurch
+            wird der Graph in Ringen abgearbeitet — zuerst alle Stellungen nach
+            einem Zug, dann alle nach zwei Zügen, und so weiter.
           </p>
           <p>
             Schauen Sie der Suche unten zu. Achten Sie auf drei Dinge: Der gelb
@@ -394,17 +406,18 @@ console.log(isGoal(state)); // false`}
           <h2>Was BFS kann und was es kostet</h2>
           <ul>
             <li>
-              <strong>Vollständig:</strong> ja. Wenn es eine Lösung gibt, findet
-              BFS sie.
+              <strong>Vollständig</strong> <En>complete</En>: ja. Wenn es eine
+              Lösung gibt, findet BFS sie.
             </li>
             <li>
-              <strong>Optimal:</strong> ja — aber nur, weil beim Puzzle jeder
-              Zug gleich viel kostet. BFS zählt Züge, nicht Kosten.
+              <strong>Optimal</strong> <En>optimal</En>: ja — aber nur, weil
+              beim Puzzle jeder Zug gleich viel kostet. BFS zählt Züge, nicht
+              Kosten.
             </li>
             <li>
               <strong>Preis:</strong> der Speicher. Bei Verzweigungsgrad{" "}
               <code>b</code> und Lösungstiefe <code>d</code> liegen bis zu{" "}
-              <code>b^d</code> Knoten gleichzeitig in der Grenze.
+              <Tex>{"b^d"}</Tex> Knoten gleichzeitig in der Grenze.
             </li>
           </ul>
           <p>
@@ -421,12 +434,14 @@ console.log(isGoal(state)); // false`}
           ══════════════════════════════════════════════════════ */}
       <ScrollSection>
         <section>
-          <h2>Tiefensuche (DFS)</h2>
+          <h2>
+            Tiefensuche <En>depth-first search, DFS</En>
+          </h2>
           <p>
             Wir ändern <strong>eine einzige Zeile</strong>: Die Grenze ist jetzt
-            ein <strong>Stapel</strong> (LIFO), der zuletzt gefundene Zustand
-            kommt zuerst dran. Die Suche rennt einem Pfad nach, so tief sie
-            kann.
+            ein <strong>Stapel</strong> <En>stack</En> (LIFO), der zuletzt
+            gefundene Zustand kommt zuerst dran. Die Suche rennt einem Pfad
+            nach, so tief sie kann.
           </p>
           <p>
             Beobachten Sie denselben Startzustand mit DFS. Der Suchbaum wird zu
@@ -451,7 +466,8 @@ console.log(isGoal(state)); // false`}
           <ul>
             <li>
               <strong>Speicher:</strong> hervorragend — nur der aktuelle Pfad
-              plus Abzweigungen, also <code>b · d</code> statt <code>b^d</code>.
+              plus Abzweigungen, also <Tex>{"b \\cdot d"}</Tex> statt{" "}
+              <Tex>{"b^d"}</Tex>.
             </li>
             <li>
               <strong>Optimal:</strong> nein, überhaupt nicht. Lässt man DFS im
@@ -477,7 +493,9 @@ console.log(isGoal(state)); // false`}
           ══════════════════════════════════════════════════════ */}
       <ScrollSection>
         <section>
-          <h2>Iterative Tiefensuche (IDS)</h2>
+          <h2>
+            Iterative Tiefensuche <En>iterative deepening search, IDS</En>
+          </h2>
           <p>
             DFS braucht wenig Speicher, findet aber irgendeinen Weg. BFS findet
             den kürzesten, frisst aber Speicher. Die{" "}
@@ -496,10 +514,11 @@ console.log(isGoal(state)); // false`}
           </ol>
           <p>
             Jede Runde ist eine ganz normale Tiefensuche mit einem{" "}
-            <strong>Tiefenlimit</strong>. Weil die Runden der Reihe nach immer
-            tiefer gehen, wird das Ziel zuerst auf seiner kleinsten Tiefe
-            gefunden — genau wie bei BFS. Gespeichert wird aber immer nur ein
-            Pfad, also <code>b · d</code> statt <code>b^d</code>.
+            <strong>Tiefenlimit</strong> <En>depth limit</En>. Weil die Runden
+            der Reihe nach immer tiefer gehen, wird das Ziel zuerst auf seiner
+            kleinsten Tiefe gefunden — genau wie bei BFS. Gespeichert wird aber
+            immer nur ein Pfad, also <Tex>{"b \\cdot d"}</Tex> statt{" "}
+            <Tex>{"b^d"}</Tex>.
           </p>
           <p>
             «Aber da wird doch alles mehrfach durchsucht!» — stimmt, und es
@@ -546,7 +565,8 @@ console.log(isGoal(state)); // false`}
           <h2>IDS im Urteil</h2>
           <ul>
             <li>
-              <strong>Speicher:</strong> so gut wie DFS — <code>b · d</code>.
+              <strong>Speicher:</strong> so gut wie DFS —{" "}
+              <Tex>{"b \\cdot d"}</Tex>.
             </li>
             <li>
               <strong>Optimal:</strong> ja, wenn alle Züge gleich viel kosten —
@@ -570,7 +590,9 @@ console.log(isGoal(state)); // false`}
 
       <ScrollSection>
         <section>
-          <h2>Kostensuche (UCS)</h2>
+          <h2>
+            Kostensuche <En>uniform cost search, UCS</En>
+          </h2>
           <p>
             Beim Puzzle kostet jeder Zug gleich viel. In der Realität nicht:
             Eine Autobahn ist nicht gleich teuer wie ein Feldweg. Darum bekommt
@@ -578,9 +600,10 @@ console.log(isGoal(state)); // false`}
             Summe der Kosten vom Start bis hierher.
           </p>
           <p>
-            Die Grenze wird zur <strong>Prioritätswarteschlange</strong>: Immer
-            der Knoten mit dem kleinsten <code>g</code> kommt dran. Das ist
-            exakt der <strong>Dijkstra-Algorithmus</strong>.
+            Die Grenze wird zur <strong>Prioritätswarteschlange</strong>{" "}
+            <En>priority queue</En>: Immer der Knoten mit dem kleinsten{" "}
+            <code>g</code> kommt dran. Das ist exakt der{" "}
+            <strong>Dijkstra-Algorithmus</strong>.
           </p>
           <p>
             Stellen Sie unten UCS ein. Sie werden kaum einen Unterschied zu BFS
@@ -602,9 +625,10 @@ console.log(isGoal(state)); // false`}
           <h2>Die vier Algorithmen auf einen Blick</h2>
           <AlgoTable caption="b = Verzweigungsgrad (≈ 3 beim Schiebepuzzle), d = Tiefe der Lösung." />
           <p>
-            Alle vier sind <strong>uninformiert</strong>: Sie wissen nichts über
-            das Puzzle, ausser welche Züge erlaubt sind. Sie suchen gleichmässig
-            in alle Richtungen — auch dorthin, wo das Ziel sicher nicht liegt.
+            Alle vier sind <strong>uninformiert</strong>{" "}
+            <En>uninformed search</En>: Sie wissen nichts über das Puzzle,
+            ausser welche Züge erlaubt sind. Sie suchen gleichmässig in alle
+            Richtungen — auch dorthin, wo das Ziel sicher nicht liegt.
           </p>
         </section>
       </ScrollSection>
@@ -623,12 +647,13 @@ console.log(isGoal(state)); // false`}
           </p>
           <ul>
             <li>
-              <strong>Falsche Plätze:</strong> Wie viele Steine liegen nicht
-              dort, wo sie hingehören?
+              <strong>Falsche Plätze</strong> <En>misplaced tiles</En>: Wie
+              viele Steine liegen nicht dort, wo sie hingehören?
             </li>
             <li>
-              <strong>Manhattan-Distanz:</strong> Wie weit muss jeder Stein
-              mindestens laufen — Zeilen- plus Spaltenabstand, aufsummiert?
+              <strong>Manhattan-Distanz</strong> <En>Manhattan distance</En>:
+              Wie weit muss jeder Stein mindestens laufen — Zeilen- plus
+              Spaltenabstand, aufsummiert?
             </li>
           </ul>
           <p>
@@ -690,13 +715,14 @@ console.log(isGoal(state)); // false`}
           <h2>Nächste Woche</h2>
           <p>
             Eine solche Schätzung heisst <strong>Heuristik</strong>{" "}
-            <code>h(state)</code>. Damit entstehen zwei neue Algorithmen —
-            dieselben 15 Zeilen, nur eine andere Zahl in der
+            <En>heuristic</En> <code>h(state)</code>. Damit entstehen zwei neue
+            Algorithmen — dieselben 15 Zeilen, nur eine andere Zahl in der
             Prioritätswarteschlange:
           </p>
           <ul>
             <li>
-              <strong>Greedy Best-First:</strong> nimmt den Knoten mit dem
+              <strong>Gierige Bestensuche</strong>{" "}
+              <En>greedy best-first search</En>: nimmt den Knoten mit dem
               kleinsten <code>h</code>. Schnell, aber nicht optimal.
             </li>
             <li>
@@ -726,7 +752,8 @@ console.log(isGoal(state)); // false`}
       <LearningGoals>
         <ul>
           <li>
-            Ich kann erklären, was ein Zustand, eine Aktion und ein Zustandsraum
+            Ich kann erklären, was ein Zustand <En bare>state</En>, eine Aktion{" "}
+            <En bare>action</En> und ein Zustandsraum <En bare>state space</En>{" "}
             ist — am Beispiel des Schiebepuzzles.
           </li>
           <li>

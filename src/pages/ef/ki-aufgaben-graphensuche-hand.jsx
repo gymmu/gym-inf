@@ -1,4 +1,5 @@
 import DataTable from "@components/DataTable/DataTable";
+import { Math as Tex } from "@components/Katex.jsx";
 import Section from "@components/Section";
 
 export default function KIAufgabenGraphensucheHand() {
@@ -141,7 +142,7 @@ export default function KIAufgabenGraphensucheHand() {
               Stellung schon weiter oben im Baum vorkommt.
             </li>
             <li>
-              Schätzen Sie mit <code>b^d</code> ab, wie viele Knoten eine
+              Schätzen Sie mit <Tex>{"b^d"}</Tex> ab, wie viele Knoten eine
               Breitensuche bis Tiefe 14 (Stellung C!) erzeugen würde.
             </li>
             <li>
@@ -244,7 +245,7 @@ export default function KIAufgabenGraphensucheHand() {
             <li>
               Es gibt nur <code>4! = 24</code> verschiedene Stapel. Wie viele
               Knoten hätte Ihr Baum ohne das Durchstreichen auf Ihrer letzten
-              Ebene gehabt? Rechnen Sie es mit <code>b^d</code> nach.
+              Ebene gehabt? Rechnen Sie es mit <Tex>{"b^d"}</Tex> nach.
             </li>
           </ol>
           <p>

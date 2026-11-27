@@ -48,9 +48,7 @@ export default function JSRepetition() {
       <ScrollSection area="content">
         <section>
           <h2>Variablen — Code testen</h2>
-          <JSTerminal
-            filename="variablen.js"
-          >
+          <JSTerminal filename="variablen.js">
             {`// Variablen erstellen
 let name = "Anna";
 const alter = 16;
@@ -159,9 +157,7 @@ console.log(Array.isArray(farben)); // true`}
       <ScrollSection area="content">
         <section>
           <h2>Bedingungen — Code testen</h2>
-          <JSTerminal
-            filename="bedingungen.js"
-          >
+          <JSTerminal filename="bedingungen.js">
             {`let score = 85;
 
 if (score >= 90) {
@@ -273,9 +269,7 @@ kinder.forEach(function(kind) {
       <ScrollSection area="content">
         <section>
           <h2>Schleifen — Code testen</h2>
-          <JSTerminal
-            filename="schleifen.js"
-          >
+          <JSTerminal filename="schleifen.js">
             {`// for-Schleife
 console.log("for-Schleife:");
 for (let i = 1; i <= 5; i++) {
@@ -329,9 +323,7 @@ for (let fruit of fruits) {
       <ScrollSection area="content">
         <section>
           <h2>Funktionen — Code testen</h2>
-          <JSTerminal
-            filename="funktionen.js"
-          >
+          <JSTerminal filename="funktionen.js">
             {`// Funktion mit Parameter
 function begruessung(name) {
   return "Hallo, " + name + "!";
@@ -369,7 +361,8 @@ console.log("3 + 4 =", addiere(3, 4));`}
               <strong>Variablen:</strong> let, const
             </li>
             <li>
-              <strong>Datentypen:</strong> string, number, boolean, array, object
+              <strong>Datentypen:</strong> string, number, boolean, array,
+              object
             </li>
             <li>
               <strong>Bedingungen:</strong> if, else if, else

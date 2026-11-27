@@ -262,23 +262,98 @@ export default function EfIndex() {
       />
       <WeekSection
         weekNumber="11"
-        title="Neuronale Netze: Klassifikation"
+        title="Maschinelles Lernen: Klassifikation und Clustering"
         items={[
           {
             type: "theorie",
-            to: "ef/ki-neuronale-netze",
-            label: "Theorie: Perzeptron, Ziffernerkennung, tiefe Netze",
+            to: "ef/ki-klassifikation",
+            label: "Theorie: Lernen aus Daten — das Grundproblem",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-entscheidungsbaeume",
+            label: "Theorie: Entscheidungsbäume",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-random-forest",
+            label: "Theorie: Random Forest",
+          },
+          {
+            type: "aufgaben",
+            to: "ef/ki-aufgaben-baeume-hand",
+            label: "Aufgaben 1 (Lektion 1): Bäume und Random Forest",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-knn",
+            label: "Theorie: k-nächste Nachbarn",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-svm",
+            label: "Theorie: Support Vector Machines",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-naive-bayes",
+            label: "Theorie: Naive Bayes",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-verfahren-vergleich",
+            label: "Theorie: Verfahren im Vergleich",
+          },
+          {
+            type: "aufgaben",
+            to: "ef/ki-aufgaben-knn-svm-bayes-hand",
+            label: "Aufgaben 2 (Lektion 1): kNN, SVM und Naive Bayes",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-modelle-bewerten",
+            label: "Theorie: Modelle bewerten und vergleichen",
+          },
+          {
+            type: "aufgaben",
+            to: "ef/ki-aufgaben-bewerten-hand",
+            label: "Aufgaben 3 (Lektion 2): Modelle bewerten",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-clustering",
+            label: "Theorie: Clustering mit k-Means",
+          },
+          {
+            type: "aufgaben",
+            to: "ef/ki-aufgaben-clustering-hand",
+            label: "Aufgaben 4 (Lektion 2): k-Means",
           },
         ]}
       />
       <WeekSection
         weekNumber="12"
-        title="Neuronale Netze: Gradient Descent und Regression"
+        title="Neuronale Netze und Regression"
         items={[
+          {
+            type: "theorie",
+            to: "ef/ki-lineare-regression",
+            label: "Theorie: Lineare Regression",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-regression-verfahren",
+            label: "Theorie: Krumme Zusammenhänge und Überanpassung",
+          },
           {
             type: "theorie",
             to: "ef/ki-neuronale-netze-regression",
             label: "Theorie: Gradient Descent und Regression",
+          },
+          {
+            type: "theorie",
+            to: "ef/ki-neuronale-netze",
+            label: "Theorie: Perzeptron, Ziffernerkennung, tiefe Netze",
           },
         ]}
       />

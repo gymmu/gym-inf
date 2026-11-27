@@ -1,4 +1,5 @@
 import DataTable from "@components/DataTable/DataTable";
+import { Math as Tex } from "@components/Katex.jsx";
 import Section from "@components/Section";
 
 export default function KIAufgabenGraphensucheCode() {
@@ -183,7 +184,7 @@ node index.js puzzle bfs`}</code>
             </li>
             <li>
               Vergleichen Sie <code>expandierte Knoten</code> bei Stellung C mit
-              Ihrer <code>b^d</code>-Schätzung aus Aufgabe 3 des ersten
+              Ihrer <Tex>{"b^d"}</Tex>-Schätzung aus Aufgabe 3 des ersten
               Kapitels. Um welchen Faktor lagen Sie daneben? Woher kommt der
               Unterschied?
             </li>

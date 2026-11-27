@@ -2,10 +2,36 @@
   /* Nothing to do yet. */
 }
 
-.display {
-  text-align: center;
-}
-
 .wrapper {
   container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  margin: var(--space-lg) 0;
+}
+
+.display {
+  text-align: center;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.display :global(.katex) {
+  font-size: 1.6em;
+  line-height: 1.4;
+}
+
+/* Auf schmalen Containern (z. B. Slides auf dem Handy) etwas kleiner */
+@container (max-width: 520px) {
+  .display {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .display :global(.katex) {
+    font-size: 1.25em;
+  }
 }

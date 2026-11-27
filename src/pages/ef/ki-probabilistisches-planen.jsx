@@ -1,4 +1,5 @@
-import { Math as Tex } from "@components/Katex.jsx";
+import En from "@components/En";
+import { DMath, Math as Tex } from "@components/Katex.jsx";
 import LearningGoals from "@components/LearningGoals";
 import GridMCTS from "@components/probabilistic/GridMCTS";
 import SlipperyGridWorld from "@components/probabilistic/SlipperyGridWorld";
@@ -55,25 +56,29 @@ export default function KIProbabilistischesPlanen() {
           </p>
           <ul>
             <li>
-              <strong>Zustand</strong> <Tex>{"s"}</Tex> — wo bin ich?
+              <strong>Zustand</strong> <En>state</En> <Tex>{"s"}</Tex> — wo bin
+              ich?
             </li>
             <li>
-              <strong>Aktion</strong> <Tex>{"a"}</Tex> — was versuche ich?
+              <strong>Aktion</strong> <En>action</En> <Tex>{"a"}</Tex> — was
+              versuche ich?
             </li>
             <li>
               <strong>Übergangswahrscheinlichkeit</strong>{" "}
-              <Tex>{"P(s' \\mid s, a)"}</Tex> — wie wahrscheinlich lande ich in{" "}
-              <Tex>{"s'"}</Tex>, wenn ich in <Tex>{"s"}</Tex> die Aktion{" "}
-              <Tex>{"a"}</Tex> versuche?
+              <En>transition probability</En> <Tex>{"P(s' \\mid s, a)"}</Tex> —
+              wie wahrscheinlich lande ich in <Tex>{"s'"}</Tex>, wenn ich in{" "}
+              <Tex>{"s"}</Tex> die Aktion <Tex>{"a"}</Tex> versuche?
             </li>
             <li>
-              <strong>Belohnung / Kosten</strong> — was ist das Ergebnis wert?
+              <strong>Belohnung / Kosten</strong> <En>reward / cost</En> — was
+              ist das Ergebnis wert?
             </li>
           </ul>
           <p>
             Ein Graph wird so zu einem{" "}
-            <strong>Markow-Entscheidungsprozess</strong> (MDP). «Markow» heisst:
-            Nur der aktuelle Zustand zählt, nicht wie man dorthin gekommen ist.
+            <strong>Markow-Entscheidungsprozess</strong>{" "}
+            <En>Markov decision process, MDP</En>. «Markow» heisst: Nur der
+            aktuelle Zustand zählt, nicht wie man dorthin gekommen ist.
           </p>
         </section>
       </ScrollSection>
@@ -90,15 +95,15 @@ export default function KIProbabilistischesPlanen() {
           </p>
           <ul>
             <li>
-              <strong>Plan (offene Schleife)</strong> — eine feste Liste von
-              Aktionen: «hoch, rechts, rechts, …». Wird stur abgearbeitet. Geht
-              etwas schief, merkt es niemand.
+              <strong>Plan</strong> (offene Schleife) <En>open loop</En> — eine
+              feste Liste von Aktionen: «hoch, rechts, rechts, …». Wird stur
+              abgearbeitet. Geht etwas schief, merkt es niemand.
             </li>
             <li>
-              <strong>Strategie / Policy (geschlossene Schleife)</strong> — eine
-              Vorschrift, die jedem Zustand eine Aktion zuordnet:{" "}
-              <Tex>{"\\pi(s) = a"}</Tex>. Nach jedem Schritt wird geschaut, wo
-              man wirklich ist, und neu entschieden.
+              <strong>Strategie</strong> (geschlossene Schleife){" "}
+              <En>policy, closed loop</En> — eine Vorschrift, die jedem Zustand
+              eine Aktion zuordnet: <Tex>{"\\pi(s) = a"}</Tex>. Nach jedem
+              Schritt wird geschaut, wo man wirklich ist, und neu entschieden.
             </li>
           </ul>
           <p>
@@ -243,7 +248,10 @@ export default function KIProbabilistischesPlanen() {
             <Tex>{"3^9 = 19'683"}</Tex> Verläufe, und es wächst exponentiell mit
             der Planlänge.
           </p>
-          <p>Deshalb der Trick der Monte-Carlo-Methode:</p>
+          <p>
+            Deshalb der Trick der Monte-Carlo-Methode{" "}
+            <En>Monte Carlo method</En>:
+          </p>
           <ol>
             <li>Simuliere einen Durchgang mit Zufallszahlen.</li>
             <li>Notiere das Ergebnis (angekommen? wie viele Schritte?).</li>
@@ -309,37 +317,45 @@ export default function KIProbabilistischesPlanen() {
             <em>ausgewürfelt</em>.
           </p>
           <p>
-            Genau das macht die <strong>Monte-Carlo-Baumsuche</strong> (MCTS),
-            die hinter AlphaGo steckt. Sie verbindet unsere Baumsuche aus Woche
-            7 mit den Zufallssimulationen von heute — und löst damit Spiele, in
-            denen vollständige Suche unmöglich ist.
+            Genau das macht die <strong>Monte-Carlo-Baumsuche</strong>{" "}
+            <En>Monte Carlo tree search, MCTS</En>, die hinter AlphaGo steckt.
+            Sie verbindet unsere Baumsuche aus Woche 7 mit den
+            Zufallssimulationen von heute — und löst damit Spiele, in denen
+            vollständige Suche unmöglich ist.
           </p>
           <p>
             Das Problem dabei: Simulieren kostet Zeit, und man hat nie genug
             davon für alle Züge. Also muss die Suche entscheiden, wo sie ihre
             Durchgänge investiert — bei dem Zug, der bisher am besten aussieht (
-            <strong>Ausbeutung</strong>), oder bei dem, über den man noch fast
-            nichts weiss (<strong>Erkundung</strong>). Die Formel{" "}
-            <code>UCT</code> wägt genau das gegeneinander ab.
+            <strong>Ausbeutung</strong> <En>exploitation</En>), oder bei dem,
+            über den man noch fast nichts weiss (<strong>Erkundung</strong>{" "}
+            <En>exploration</En>). Die Formel <code>UCT</code> wägt genau das
+            gegeneinander ab:
           </p>
+          <DMath>
+            {
+              "\\mathrm{UCT} = \\underbrace{\\frac{w}{n}}_{\\text{Ausbeutung}} \\;+\\; c \\cdot \\underbrace{\\sqrt{\\frac{\\ln N}{n}}}_{\\text{Erkundung}}"
+            }
+          </DMath>
           <p>Eine MCTS-Iteration besteht immer aus denselben vier Phasen:</p>
           <ol>
             <li>
-              <strong>Selection</strong> — vom Start aus mit <code>UCT</code>{" "}
-              durch die <em>bereits bekannten</em> Knoten absteigen.
+              <strong>Auswahl</strong> <En>selection</En> — vom Start aus mit{" "}
+              <code>UCT</code> durch die <em>bereits bekannten</em> Knoten
+              absteigen.
             </li>
             <li>
-              <strong>Expansion</strong> — einen einzigen neuen Knoten an den
-              Baum hängen.
+              <strong>Erweiterung</strong> <En>expansion</En> — einen einzigen
+              neuen Knoten an den Baum hängen.
             </li>
             <li>
-              <strong>Simulation (Rollout)</strong> — ab dort zufällig zu Ende
-              spielen und das Ergebnis notieren.
+              <strong>Simulation</strong> <En>rollout</En> — ab dort zufällig zu
+              Ende spielen und das Ergebnis notieren.
             </li>
             <li>
-              <strong>Backpropagation</strong> — das Ergebnis entlang des
-              gewählten Pfades zurücktragen: <Tex>{"n"}</Tex> und{" "}
-              <Tex>{"w"}</Tex> aktualisieren.
+              <strong>Rückführung</strong> <En>backpropagation</En> — das
+              Ergebnis entlang des gewählten Pfades zurücktragen:{" "}
+              <Tex>{"n"}</Tex> und <Tex>{"w"}</Tex> aktualisieren.
             </li>
           </ol>
         </section>
@@ -359,12 +375,13 @@ export default function KIProbabilistischesPlanen() {
           </p>
           <ul>
             <li>
-              <strong>Entscheidung:</strong> 4 Aktionen, zwischen denen{" "}
-              <code>UCT</code> wählt — das kontrollieren wir.
+              <strong>Entscheidung</strong> <En>decision node</En>: 4 Aktionen,
+              zwischen denen <code>UCT</code> wählt — das kontrollieren wir.
             </li>
             <li>
-              <strong>Zufall:</strong> 3 mögliche Ausgänge pro Aktion, gezogen
-              aus <Tex>{"P(s' \\mid s, a)"}</Tex> — das würfelt die Welt.
+              <strong>Zufall</strong> <En>chance node</En>: 3 mögliche Ausgänge
+              pro Aktion, gezogen aus <Tex>{"P(s' \\mid s, a)"}</Tex> — das
+              würfelt die Welt.
             </li>
           </ul>
           <p>
@@ -382,7 +399,7 @@ export default function KIProbabilistischesPlanen() {
             Rollout liefert 0, und die Suche erfährt nichts. Darum bekommt der
             Zufallslauf eine simple Faustregel mit: Zu 50 % geht er grob
             Richtung Ziel. Echte MCTS-Programme machen genau dasselbe; man nennt
-            solche Rollouts <em>heavy playouts</em>.
+            solche Rollouts <En bare>heavy playouts</En>.
           </p>
           <p>
             Und jetzt der entscheidende Unterschied zu allem bisherigen: MCTS
@@ -491,8 +508,10 @@ export default function KIProbabilistischesPlanen() {
             und Belohnung an einem Beispiel erklären.
           </li>
           <li>
-            Ich kann den Unterschied zwischen einem Plan und einer Strategie
-            (Policy) beschreiben und sagen, wann welcher Ansatz passt.
+            Ich kann den Unterschied zwischen einem Plan{" "}
+            <En bare>open loop plan</En> und einer Strategie{" "}
+            <En bare>policy</En> beschreiben und sagen, wann welcher Ansatz
+            passt.
           </li>
           <li>
             Ich kann die vier Schritte einer Monte-Carlo-Simulation aufzählen
@@ -512,7 +531,8 @@ export default function KIProbabilistischesPlanen() {
             zeigen.
           </li>
           <li>
-            Ich kann erklären, was Ausbeutung und Erkundung bedeuten und wie
+            Ich kann erklären, was Ausbeutung <En bare>exploitation</En> und
+            Erkundung <En bare>exploration</En> bedeuten und wie
             <code>UCT</code> beides ausbalanciert.
           </li>
         </ul>

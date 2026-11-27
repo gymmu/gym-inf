@@ -1,3 +1,5 @@
+import En from "@components/En";
+import { DMath, Math as Tex } from "@components/Katex.jsx";
 import LearningGoals from "@components/LearningGoals";
 import BidirectionalDijkstra from "@components/routing/BidirectionalDijkstra";
 import DijkstraViz from "@components/routing/DijkstraViz";
@@ -54,15 +56,16 @@ export default function KIRoutenplanung() {
           </p>
           <ul>
             <li>
-              <strong>Knoten</strong> — Orte, an denen man sich entscheiden kann
-              (Kreuzungen, Ziele)
+              <strong>Knoten</strong> <En>nodes / vertices</En> — Orte, an denen
+              man sich entscheiden kann (Kreuzungen, Ziele)
             </li>
             <li>
-              <strong>Kanten</strong> — Strassenabschnitte zwischen zwei Knoten
+              <strong>Kanten</strong> <En>edges</En> — Strassenabschnitte
+              zwischen zwei Knoten
             </li>
             <li>
-              <strong>Gewichte</strong> — was eine Kante kostet, hier die
-              Fahrzeit in Minuten
+              <strong>Gewichte</strong> <En>edge weights</En> — was eine Kante
+              kostet, hier die Fahrzeit in Minuten
             </li>
           </ul>
         </section>
@@ -80,9 +83,9 @@ export default function KIRoutenplanung() {
             direkt verbunden, und wie teuer ist die Verbindung?
           </p>
           <p>
-            Gespeichert wird das als <strong>Adjazenzliste</strong>: zu jedem
-            Knoten eine Liste seiner Nachbarn mit dem jeweiligen Gewicht. Mehr
-            braucht der Algorithmus nicht.
+            Gespeichert wird das als <strong>Adjazenzliste</strong>{" "}
+            <En>adjacency list</En>: zu jedem Knoten eine Liste seiner Nachbarn
+            mit dem jeweiligen Gewicht. Mehr braucht der Algorithmus nicht.
           </p>
           <p>
             Einbahnstrassen wären übrigens kein Problem: Dann stünde die
@@ -107,12 +110,13 @@ export default function KIRoutenplanung() {
           <p>Dijkstra macht genau das, nur in Einzelschritten:</p>
           <ol>
             <li>
-              Jeder Ort bekommt eine <strong>Distanz</strong> (anfangs ∞, der
-              Start 0) und einen <strong>Vorgänger</strong>.
+              Jeder Ort bekommt eine <strong>Distanz</strong> <En>distance</En>{" "}
+              (anfangs ∞, der Start 0) und einen <strong>Vorgänger</strong>{" "}
+              <En>predecessor</En>.
             </li>
             <li>
-              Nimm aus der <strong>Grenze</strong> den Ort mit der{" "}
-              <em>kleinsten</em> bekannten Distanz.
+              Nimm aus der <strong>Grenze</strong> <En>frontier</En> den Ort mit
+              der <em>kleinsten</em> bekannten Distanz.
             </li>
             <li>
               Dieser Wert ist jetzt <strong>endgültig</strong> — kein späterer
@@ -120,7 +124,8 @@ export default function KIRoutenplanung() {
             </li>
             <li>
               Prüfe alle Nachbarn: Ist der Weg über diesen Ort besser als der
-              bisher bekannte? Dann eintragen (<em>Relaxation</em>).
+              bisher bekannte? Dann eintragen (<em>Relaxation</em>{" "}
+              <En>edge relaxation</En>).
             </li>
             <li>Zurück zu Schritt 2, bis das Ziel endgültig ist.</li>
           </ol>
@@ -153,7 +158,7 @@ export default function KIRoutenplanung() {
             Letzte Woche haben wir dagegen bereits ein Mittel gesehen: A
             <sup>*</sup> benutzt eine Heuristik und zieht die Suche Richtung
             Ziel. Dijkstra ist übrigens genau A<sup>*</sup> mit{" "}
-            <code>h(n) = 0</code>.
+            <Tex>{"h(n) = 0"}</Tex>.
           </p>
         </section>
       </ScrollSection>
@@ -188,29 +193,38 @@ export default function KIRoutenplanung() {
           <h2>Zwei kleine Kreise statt einem grossen</h2>
           <p>
             Der Ölfleck wächst ungefähr kreisförmig. Ein Kreis mit Radius{" "}
-            <code>r</code> hat die Fläche <code>π·r²</code>. Zwei Kreise mit
-            Radius <code>r/2</code> haben zusammen nur{" "}
-            <code>2·π·(r/2)² = π·r²/2</code> — also die <strong>Hälfte</strong>.
+            <Tex>{"r"}</Tex> hat die Fläche <Tex>{"\\pi r^2"}</Tex>. Zwei Kreise
+            mit Radius <Tex>{"r/2"}</Tex> haben zusammen nur
+          </p>
+          <DMath>
+            {
+              "2 \\cdot \\pi \\left(\\tfrac{r}{2}\\right)^2 = \\frac{\\pi r^2}{2}"
+            }
+          </DMath>
+          <p>
+            — also die <strong>Hälfte</strong>.
           </p>
           <p>
-            Genau das macht der <strong>bidirektionale Dijkstra</strong>: Er
-            startet zwei Suchen gleichzeitig, eine beim Start vorwärts und eine
-            beim Ziel rückwärts. Treffen sie sich in der Mitte, ist die Route
-            zusammengesetzt aus beiden Hälften.
+            Genau das macht der <strong>bidirektionale Dijkstra</strong>{" "}
+            <En>bidirectional search</En>: Er startet zwei Suchen gleichzeitig,
+            eine beim Start vorwärts und eine beim Ziel rückwärts. Treffen sie
+            sich in der Mitte, ist die Route zusammengesetzt aus beiden Hälften.
           </p>
           <p>
-            Der Haken ist das <strong>Abbruchkriterium</strong>. Sobald sich die
-            beiden Suchräume berühren, kennt man <em>einen</em> Weg — aber nicht
-            unbedingt den kürzesten. Man merkt sich deshalb den besten bisher
-            gefundenen Gesamtweg als <code>µ</code> und darf erst aufhören, wenn
-            gilt:
+            Der Haken ist das <strong>Abbruchkriterium</strong>{" "}
+            <En>stopping criterion</En>. Sobald sich die beiden Suchräume
+            berühren, kennt man <em>einen</em> Weg — aber nicht unbedingt den
+            kürzesten. Man merkt sich deshalb den besten bisher gefundenen
+            Gesamtweg als <Tex>{"\\mu"}</Tex> und darf erst aufhören, wenn gilt:
           </p>
-          <blockquote>
-            <code>top(vorwärts) + top(rückwärts) ≥ µ</code>
-          </blockquote>
+          <DMath>
+            {
+              "\\operatorname{top}(\\text{vorwärts}) + \\operatorname{top}(\\text{rückwärts}) \\ge \\mu"
+            }
+          </DMath>
           <p>
             Dann kann kein noch unentdeckter Weg mehr kürzer sein als{" "}
-            <code>µ</code>.
+            <Tex>{"\\mu"}</Tex>.
           </p>
         </section>
       </ScrollSection>
@@ -237,7 +251,8 @@ export default function KIRoutenplanung() {
               mit Luftlinie als Heuristik — zieht die Suche Richtung Ziel
             </li>
             <li>
-              <strong>Bidirektionale Suche</strong> — halbiert den Suchraum
+              <strong>Bidirektionale Suche</strong>{" "}
+              <En>bidirectional search</En>— halbiert den Suchraum
             </li>
             <li>
               <strong>Contraction Hierarchies</strong> — Autobahnen werden
@@ -262,7 +277,8 @@ export default function KIRoutenplanung() {
             und was dabei weggelassen wird.
           </li>
           <li>
-            Ich kann einen kleinen Graphen als Adjazenzliste aufschreiben.
+            Ich kann einen kleinen Graphen als Adjazenzliste{" "}
+            <En bare>adjacency list</En> aufschreiben.
           </li>
           <li>
             Ich kann Dijkstra von Hand ausführen und dabei die Tabelle mit
@@ -280,7 +296,7 @@ export default function KIRoutenplanung() {
           </li>
           <li>
             Ich kann den Zusammenhang zwischen Dijkstra und A<sup>*</sup>{" "}
-            benennen (<code>h(n) = 0</code>).
+            benennen (<Tex>{"h(n) = 0"}</Tex>).
           </li>
         </ul>
       </LearningGoals>

@@ -251,6 +251,41 @@ const EFKINeuronaleNetze = lazy(
 const EFKINeuronaleNetzeRegression = lazy(
   () => import("@pages-ef/ki-neuronale-netze-regression.jsx"),
 );
+const EFKIKlassifikation = lazy(
+  () => import("@pages-ef/ki-klassifikation.jsx"),
+);
+const EFKIEntscheidungsbaeume = lazy(
+  () => import("@pages-ef/ki-entscheidungsbaeume.jsx"),
+);
+const EFKIRandomForest = lazy(() => import("@pages-ef/ki-random-forest.jsx"));
+const EFKIKnn = lazy(() => import("@pages-ef/ki-knn.jsx"));
+const EFKISvm = lazy(() => import("@pages-ef/ki-svm.jsx"));
+const EFKINaiveBayes = lazy(() => import("@pages-ef/ki-naive-bayes.jsx"));
+const EFKIVerfahrenVergleich = lazy(
+  () => import("@pages-ef/ki-verfahren-vergleich.jsx"),
+);
+const EFKIClustering = lazy(() => import("@pages-ef/ki-clustering.jsx"));
+const EFKIModelleBewerten = lazy(
+  () => import("@pages-ef/ki-modelle-bewerten.jsx"),
+);
+const EFKILineareRegression = lazy(
+  () => import("@pages-ef/ki-lineare-regression.jsx"),
+);
+const EFKIRegressionVerfahren = lazy(
+  () => import("@pages-ef/ki-regression-verfahren.jsx"),
+);
+const EFKIAufgabenBaeumeHand = lazy(
+  () => import("@pages-ef/ki-aufgaben-baeume-hand.jsx"),
+);
+const EFKIAufgabenBewertenHand = lazy(
+  () => import("@pages-ef/ki-aufgaben-bewerten-hand.jsx"),
+);
+const EFKIAufgabenKnnSvmBayesHand = lazy(
+  () => import("@pages-ef/ki-aufgaben-knn-svm-bayes-hand.jsx"),
+);
+const EFKIAufgabenClusteringHand = lazy(
+  () => import("@pages-ef/ki-aufgaben-clustering-hand.jsx"),
+);
 
 const BoxModel = lazy(() => import("../components/BoxModel"));
 const CodePen = lazy(() => import("../components/CodePen"));
@@ -597,6 +632,66 @@ export const routes = [
       {
         path: "ef/ki-neuronale-netze",
         element: <EFKINeuronaleNetze />,
+      },
+      {
+        path: "ef/ki-klassifikation",
+        element: <EFKIKlassifikation />,
+      },
+      {
+        path: "ef/ki-entscheidungsbaeume",
+        element: <EFKIEntscheidungsbaeume />,
+      },
+      {
+        path: "ef/ki-random-forest",
+        element: <EFKIRandomForest />,
+      },
+      {
+        path: "ef/ki-knn",
+        element: <EFKIKnn />,
+      },
+      {
+        path: "ef/ki-svm",
+        element: <EFKISvm />,
+      },
+      {
+        path: "ef/ki-naive-bayes",
+        element: <EFKINaiveBayes />,
+      },
+      {
+        path: "ef/ki-verfahren-vergleich",
+        element: <EFKIVerfahrenVergleich />,
+      },
+      {
+        path: "ef/ki-clustering",
+        element: <EFKIClustering />,
+      },
+      {
+        path: "ef/ki-aufgaben-baeume-hand",
+        element: <EFKIAufgabenBaeumeHand />,
+      },
+      {
+        path: "ef/ki-aufgaben-bewerten-hand",
+        element: <EFKIAufgabenBewertenHand />,
+      },
+      {
+        path: "ef/ki-aufgaben-knn-svm-bayes-hand",
+        element: <EFKIAufgabenKnnSvmBayesHand />,
+      },
+      {
+        path: "ef/ki-aufgaben-clustering-hand",
+        element: <EFKIAufgabenClusteringHand />,
+      },
+      {
+        path: "ef/ki-modelle-bewerten",
+        element: <EFKIModelleBewerten />,
+      },
+      {
+        path: "ef/ki-lineare-regression",
+        element: <EFKILineareRegression />,
+      },
+      {
+        path: "ef/ki-regression-verfahren",
+        element: <EFKIRegressionVerfahren />,
       },
       {
         path: "ef/ki-neuronale-netze-regression",

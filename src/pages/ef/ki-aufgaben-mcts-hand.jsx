@@ -7,7 +7,7 @@ import {
   Teil,
 } from "@components/Aufgabenblatt/Aufgabenblatt";
 import DataTable from "@components/DataTable/DataTable";
-import { Math as Tex } from "@components/Katex.jsx";
+import { DMath, Math as Tex } from "@components/Katex.jsx";
 import ValueTree, { ValueTreeReihe } from "@components/probabilistic/ValueTree";
 import Section from "@components/Section";
 
@@ -102,9 +102,9 @@ export default function KIAufgabenMCTSHand() {
           = Anzahl Durchgänge, <Tex>{"w"}</Tex> = davon im Ziel gelandet.
         </p>
         <Box art="regel" titel="Die ganze Idee in einer Zeile">
-          <p style={{ textAlign: "center" }}>
-            <Tex>{"\\text{Wert einer Aktion} \\;\\approx\\; \\frac{w}{n}"}</Tex>
-          </p>
+          <DMath>
+            {"\\text{Wert einer Aktion} \\;\\approx\\; \\frac{w}{n}"}
+          </DMath>
           <p>
             Mehr steckt nicht dahinter. Keine Gleichungen, kein Auflösen —
             zählen und teilen.
@@ -398,13 +398,11 @@ export default function KIAufgabenMCTSHand() {
         </Box>
 
         <Box art="regel" titel="UCT = Durchschnitt + Bonus">
-          <p style={{ textAlign: "center" }}>
-            <Tex>
-              {
-                "\\underbrace{\\frac{w}{n}}_{\\text{wie gut lief es}} \\;+\\; c \\cdot \\underbrace{\\sqrt{\\frac{\\ln N}{n}}}_{\\text{wie wenig weiss ich}}"
-              }
-            </Tex>
-          </p>
+          <DMath>
+            {
+              "\\underbrace{\\frac{w}{n}}_{\\text{wie gut lief es}} \\;+\\; c \\cdot \\underbrace{\\sqrt{\\frac{\\ln N}{n}}}_{\\text{wie wenig weiss ich}}"
+            }
+          </DMath>
           <ul>
             <li>
               <Tex>{"n"}</Tex> — wie oft <em>diese</em> Aktion probiert wurde,{" "}
