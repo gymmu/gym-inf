@@ -337,6 +337,11 @@ export default function EfIndex() {
         items={[
           {
             type: "theorie",
+            to: "ef/ki-neuronale-netze",
+            label: "Theorie: Perzeptron, Ziffernerkennung, tiefe Netze",
+          },
+          {
+            type: "theorie",
             to: "ef/ki-lineare-regression",
             label: "Theorie: Lineare Regression",
           },
@@ -349,11 +354,6 @@ export default function EfIndex() {
             type: "theorie",
             to: "ef/ki-neuronale-netze-regression",
             label: "Theorie: Gradient Descent und Regression",
-          },
-          {
-            type: "theorie",
-            to: "ef/ki-neuronale-netze",
-            label: "Theorie: Perzeptron, Ziffernerkennung, tiefe Netze",
           },
         ]}
       />

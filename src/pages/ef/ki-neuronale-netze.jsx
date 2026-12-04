@@ -14,6 +14,7 @@ import LogicPerceptron from "@components/neural/LogicPerceptron";
 import NeuronDiagram from "@components/neural/NeuronDiagram";
 import NeuronLine from "@components/neural/NeuronLine";
 import NeuronLossCurve from "@components/neural/NeuronLossCurve";
+import PerceptronLernschritt from "@components/neural/PerceptronLernschritt";
 import PerceptronPlayground from "@components/neural/PerceptronPlayground";
 import PixelToVector from "@components/neural/PixelToVector";
 import Rechenweg from "@components/Rechenweg";
@@ -417,101 +418,130 @@ export default function KINeuronaleNetze() {
       <ScrollSection>
         <section>
           <Station nr={2} />
-          <h2>Ein Minimalbeispiel: logische Verknüpfungen</h2>
+          <h2>Die Lernregel im 2D-Fall</h2>
           <p>
-            Um zu sehen, wann ein Neuron gelingt und wann es scheitert, nehmen
-            wir die kleinstmögliche Aufgabe: zwei Eingaben, die nur 0 oder 1
-            sein können, und eine gewünschte Antwort. Das sind vier Beispiele.
+            Von Hand Gewichte zu schieben funktioniert bei zwei Merkmalen — bei
+            64 Pixeln nicht mehr. Das Perzeptron passt deshalb{" "}
+            <Tex>{"w_1"}</Tex>, <Tex>{"w_2"}</Tex> und <Tex>b</Tex> selbst an.
+            Wir bleiben vorerst beim Fisch: zwei Merkmale, zwei Gewichte, ein
+            Bias.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  <Tex>{"x_1"}</Tex>
-                </th>
-                <th>
-                  <Tex>{"x_2"}</Tex>
-                </th>
-                <th>UND</th>
-                <th>ODER</th>
-                <th>XOR</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>0</td>
-              </tr>
-            </tbody>
-          </table>
           <p>
-            Das Perzeptron löst das genau wie beim Fisch-Scanner: es legt eine{" "}
-            <strong>Gerade</strong> durch die vier Punkte. Auf der einen Seite
-            liegt die Antwort 1, auf der anderen die Antwort 0. Behalten Sie die
-            Spalte XOR im Auge — sie führt uns später zu Station 6.
-          </p>
-        </section>
-      </ScrollSection>
-
-      <LogicPerceptron />
-
-      <ScrollSection>
-        <section>
-          <h2>Die Perzeptron-Lernregel</h2>
-          <p>
-            Von Hand Gewichte zu schieben funktioniert bei zwei Eingaben — bei
-            64 nicht mehr. Das Perzeptron passt sich deshalb selbst an. Für
-            jedes falsch klassifizierte Beispiel gilt:
+            Man nimmt ein Trainingsbeispiel <Tex>{"(x_1, x_2)"}</Tex> mit
+            gewünschter Antwort <Tex>t</Tex>, rechnet die tatsächliche Antwort{" "}
+            <Tex>y</Tex> aus und korrigiert nur dann, wenn sie sich
+            unterscheiden:
           </p>
           <DMath>
             {
-              "w_i \\leftarrow w_i + \\eta\\,(t - y)\\,x_i \\qquad b \\leftarrow b + \\eta\\,(t - y)"
+              "\\begin{aligned} w_1 &\\leftarrow w_1 + \\eta\\,(t - y)\\,x_1 \\\\ w_2 &\\leftarrow w_2 + \\eta\\,(t - y)\\,x_2 \\\\ b\\;\\; &\\leftarrow b\\;\\; + \\eta\\,(t - y) \\end{aligned}"
             }
           </DMath>
           <p>
-            <Tex>t</Tex> ist die gewünschte Antwort, <Tex>y</Tex> die
-            tatsächliche. Stimmen sie überein, ist <Tex>{"t - y = 0"}</Tex> und
-            es ändert sich nichts. Die Lernrate <En>learning rate</En>{" "}
-            <Tex>\eta</Tex> bestimmt, wie gross der Korrekturschritt ist.
+            Der Faktor <Tex>{"t - y"}</Tex> kann nur drei Werte annehmen:{" "}
+            <Tex>0</Tex> (richtig — nichts passiert), <Tex>{"+1"}</Tex> (zu tief
+            geschätzt) oder <Tex>{"-1"}</Tex> (zu hoch geschätzt). Die Lernrate{" "}
+            <En>learning rate</En> <Tex>\eta</Tex> bestimmt, wie gross der
+            Korrekturschritt ausfällt. Beim Bias steht kein <Tex>x</Tex>, weil
+            er zu einer gedachten Eingabe 1 gehört.
           </p>
         </section>
       </ScrollSection>
+
+      <ScrollSection>
+        <section>
+          <h2>Ein Lernschritt von Hand</h2>
+          <p>
+            Ein Lernschritt läuft <strong>immer gleich ab</strong> — fünf
+            Karten, eine nach der anderen:
+          </p>
+          <ol>
+            <li>
+              <strong>Beispiel wählen</strong> — ein Punkt{" "}
+              <Tex>{"(x_1; x_2)"}</Tex> mit gewünschter Antwort <Tex>t</Tex>.
+            </li>
+            <li>
+              <strong>Vorwärts rechnen</strong> —{" "}
+              <Tex>{"z = w_1x_1 + w_2x_2 + b"}</Tex>.
+            </li>
+            <li>
+              <strong>Antwort &amp; Vergleich</strong> — <Tex>y</Tex> aus dem
+              Vorzeichen von <Tex>z</Tex>, dann <Tex>{"t - y"}</Tex>. Ist{" "}
+              <Tex>{"t - y = 0"}</Tex>, ist der Schritt hier{" "}
+              <strong>bereits zu Ende</strong>.
+            </li>
+            <li>
+              <strong>Korrigieren</strong> — drei kleine Additionen auf{" "}
+              <Tex>{"w_1"}</Tex>, <Tex>{"w_2"}</Tex>, <Tex>b</Tex>.
+            </li>
+            <li>
+              <strong>Probe</strong> — <Tex>{"z"}</Tex> mit den neuen Werten
+              nachrechnen.
+            </li>
+          </ol>
+          <p>
+            Im Widget unten wählen Sie das Trainingsbeispiel selbst; die
+            Korrektur wird genau dafür berechnet. Rechnen Sie zuerst Beispiel{" "}
+            <strong>A</strong> (nichts ändert sich) und danach{" "}
+            <strong>B</strong> (volle Korrektur) — so sehen Sie beide Fälle
+            direkt hintereinander.
+          </p>
+        </section>
+      </ScrollSection>
+
+      <PerceptronLernschritt />
 
       <ScrollSection>
         <section>
           <h2>Was die Regel geometrisch tut</h2>
           <p>
             <Tex>{"(t - y)"}</Tex> ist <Tex>{"+1"}</Tex>, wenn das Beispiel
-            fälschlich auf der 0-Seite liegt. Dann wird <Tex>{"x_i"}</Tex> auf
-            die Gewichte addiert — der Gewichtsvektor dreht sich etwas in
-            Richtung dieses Punktes, und weil er senkrecht auf der Linie steht,{" "}
+            fälschlich auf der 0-Seite liegt. Dann wird{" "}
+            <Tex>{"(x_1, x_2)"}</Tex> auf die Gewichte addiert — der
+            Gewichtsvektor dreht sich etwas in Richtung dieses Punktes, und weil
+            er senkrecht auf der Linie steht,{" "}
             <strong>kippt und verschiebt sich die Trennlinie</strong> so, dass
             der Punkt auf die richtige Seite rutscht. Bei{" "}
             <Tex>{"(t - y) = -1"}</Tex> geschieht dasselbe in die Gegenrichtung.
+          </p>
+          <p>
+            Bei Beispiel <strong>B</strong> oben sieht man das: Die Gewichte
+            wandern von <Tex>{"(0{,}2;\\,-0{,}3)"}</Tex> nach{" "}
+            <Tex>{"(-0{,}3;\\,0{,}7)"}</Tex> — also in Richtung des Punktes{" "}
+            <Tex>{"(-1;\\,2)"}</Tex>.
+          </p>
+        </section>
+      </ScrollSection>
+
+      <PerceptronPlayground />
+
+      <ScrollSection>
+        <section>
+          <h2>Verallgemeinerung: von zwei Gewichten auf viele</h2>
+          <p>
+            An der Regel ändert sich nichts, wenn statt zwei Merkmalen{" "}
+            <Tex>n</Tex> Merkmale ankommen. Jedes Gewicht wird nach genau
+            derselben Vorschrift korrigiert, nur mit seiner eigenen Eingabe:
+          </p>
+          <DMath>
+            {
+              "w_i \\leftarrow w_i + \\eta\\,(t - y)\\,x_i \\quad (i = 1,\\dots,n) \\qquad b \\leftarrow b + \\eta\\,(t - y)"
+            }
+          </DMath>
+          <p>
+            In Vektorschreibweise ist das eine einzige Zeile — mit{" "}
+            <Tex>{"\\vec{w} = (w_1,\\dots,w_n)"}</Tex> und{" "}
+            <Tex>{"\\vec{x} = (x_1,\\dots,x_n)"}</Tex>:
+          </p>
+          <DMath>
+            {
+              "\\vec{w} \\leftarrow \\vec{w} + \\eta\\,(t - y)\\,\\vec{x} \\qquad\\text{mit}\\qquad z = \\vec{w}\\cdot\\vec{x} + b"
+            }
+          </DMath>
+          <p>
+            Das ist dieselbe Rechnung wie eben, nur kompakt aufgeschrieben: Der
+            Gewichtsvektor macht einen kleinen Schritt in Richtung (oder
+            Gegenrichtung) des Beispielvektors.
           </p>
           <p>
             <strong>Zwei Schwächen</strong>, die uns später beschäftigen werden:
@@ -528,8 +558,6 @@ export default function KINeuronaleNetze() {
           </ul>
         </section>
       </ScrollSection>
-
-      <PerceptronPlayground />
 
       {/* ══ STATION 4: mehr Eingaben ══════════════════════════ */}
       <ScrollSection>
@@ -943,13 +971,75 @@ export default function KINeuronaleNetze() {
       <ScrollSection>
         <section>
           <Station nr={5} />
+          <h2>Ein Minimalbeispiel: logische Verknüpfungen</h2>
+          <p>
+            Um zu sehen, wo ein einzelnes Neuron an seine Grenze stösst, nehmen
+            wir die kleinstmögliche Aufgabe: zwei Eingaben, die nur 0 oder 1
+            sein können, und eine gewünschte Antwort. Das sind vier Beispiele.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <Tex>{"x_1"}</Tex>
+                </th>
+                <th>
+                  <Tex>{"x_2"}</Tex>
+                </th>
+                <th>UND</th>
+                <th>ODER</th>
+                <th>XOR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            UND und ODER schafft ein Perzeptron mühelos: Es legt eine{" "}
+            <strong>Gerade</strong> durch die vier Punkte, auf der einen Seite
+            liegt die Antwort 1, auf der anderen die 0.
+          </p>
+        </section>
+      </ScrollSection>
+
+      <LogicPerceptron />
+
+      <ScrollSection>
+        <section>
           <h2>Eine Gerade reicht nicht: XOR</h2>
           <p>
-            Zurück zur Tabelle aus Station 3: XOR bringt jedes einzelne
-            Perzeptron zum Scheitern. Die beiden Einsen liegen diagonal
-            gegenüber — und eine Gerade kann zwei diagonal gegenüberliegende
-            Ecken nicht von den anderen beiden trennen. Mehr als eine Halbebene
-            kann ein einzelnes Neuron aber nicht erzeugen.
+            Bei XOR scheitert jedes einzelne Perzeptron. Die beiden Einsen
+            liegen diagonal gegenüber — und eine Gerade kann zwei diagonal
+            gegenüberliegende Ecken nicht von den anderen beiden trennen. Mehr
+            als eine Halbebene kann ein einzelnes Neuron aber nicht erzeugen.
           </p>
           <p>
             Die Lösung ist eine <strong>verborgene Schicht</strong>{" "}
