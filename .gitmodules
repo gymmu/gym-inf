@@ -1,3 +1,6 @@
 [submodule "external/graph-search"]
 	path = external/graph-search
 	url = https://github.com/gymmu/graph-search.git
+[submodule "external/ziffernerkennung"]
+	path = external/ziffernerkennung
+	url = https://github.com/gymmu/ziffernerkennung.git
