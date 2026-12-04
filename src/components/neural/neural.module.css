@@ -111,8 +111,17 @@
   grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
 }
 
+/* Kleine Grafik links, breite Rechentabelle rechts */
+.layoutTabelle {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
 @media (max-width: 800px) {
-  .layout {
+  .layout,
+  .layoutTabelle {
     grid-template-columns: 1fr;
   }
 }
@@ -123,6 +132,20 @@
   background-color: var(--color-bg);
   border-radius: var(--radius-md);
   touch-action: none;
+}
+
+/* Linke Spalte mit mehreren Grafiken untereinander */
+.spalteLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* Kleinere Grafik, z. B. neben einer breiten Tabelle */
+.canvasKlein {
+  max-width: 340px;
+  justify-self: center;
 }
 
 /* ── Statistik ─────────────────────────────────────────────────────── */
@@ -216,6 +239,92 @@
   line-height: 1.7;
   color: var(--color-gray-light);
   font-variant-numeric: tabular-nums;
+}
+
+.rechnungTitel {
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-sans, sans-serif);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.rechnungSchritt {
+  margin: var(--space-sm) 0 2px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  color: var(--color-gray-light);
+}
+
+/* Farbcode: Daten · Gewichte · Lernrate (auch für Slider) */
+.fDaten {
+  color: var(--color-blue);
+  accent-color: var(--color-blue);
+}
+
+.fGewicht {
+  color: var(--color-orange);
+  accent-color: var(--color-orange);
+}
+
+.fLernrate {
+  color: var(--color-green);
+  accent-color: var(--color-green);
+}
+
+.fFehler {
+  color: var(--color-red);
+}
+
+.legende {
+  display: flex;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.thKlein {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--color-gray-light);
+}
+
+.neuAlt {
+  white-space: nowrap;
+}
+
+.wertAlt {
+  opacity: 0.6;
+  font-weight: 400;
+}
+
+.punktKlickbar {
+  cursor: pointer;
+  outline: none;
+}
+
+.punktKlickbar:focus-visible circle:last-child {
+  stroke: var(--color-fg);
+}
+
+.verlauf {
+  max-height: 210px;
+  overflow: auto;
+  margin-bottom: var(--space-sm);
+}
+
+.zeileAktuell td {
+  background-color: var(--color-bg-lighter);
+  font-weight: 700;
+}
+
+.rechnungZeile {
+  margin-top: var(--space-xs);
+  font-size: 0.8rem;
+  color: var(--color-fg);
 }
 
 .reglerGruppe {

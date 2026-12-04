@@ -183,11 +183,12 @@ export default function FishGradientSchritte({
       <p className={styles.title}>{title}</p>
       <p className={styles.hinweis}>
         Ein Fisch nach dem anderen: Zuerst rechnet das Neuron für den{" "}
-        <strong>gelb markierten</strong> Fisch seine Ausgabe <Tex>a</Tex> aus
-        und vergleicht sie mit der richtigen Antwort <Tex>t</Tex>. Danach werden
-        die drei Gewichte <em>genau an diesem Fisch</em> ein Stück bergab
-        korrigiert — die Trennlinie kippt sichtbar. Dann kommt der nächste
-        Fisch, bis der ganze Datensatz durch ist (= eine Epoche).
+        <strong>gelb markierten</strong> Fisch seine Schätzung{" "}
+        <Tex>{"\\hat{y}"}</Tex> aus und vergleicht sie mit der richtigen Antwort{" "}
+        <Tex>y</Tex>. Danach werden die drei Gewichte{" "}
+        <em>genau an diesem Fisch</em> ein Stück bergab korrigiert — die
+        Trennlinie kippt sichtbar. Dann kommt der nächste Fisch, bis der ganze
+        Datensatz durch ist (= eine Epoche).
       </p>
       <p className={styles.hinweis}>
         <strong>Vorher wird normiert:</strong> Die Länge 15…65 cm wird auf 0…1
@@ -336,7 +337,7 @@ export default function FishGradientSchritte({
             </span>
           </div>
           <div className={styles.statRow}>
-            <span>richtige Antwort t</span>
+            <span>richtige Antwort y</span>
             <span
               className={styles.statValue}
               style={{ color: ARTEN[fisch.art].farbe }}
@@ -377,7 +378,7 @@ export default function FishGradientSchritte({
             <strong>1 · vorwärts</strong>
             <br />z = {anzeige.x1.toFixed(2)}·w₁ + {anzeige.x2.toFixed(2)}·w₂ +
             b = {anzeige.z.toFixed(3)}
-            <br />a = σ(z) = {anzeige.a.toFixed(3)} &nbsp;→&nbsp; Tipp:{" "}
+            <br />ŷ = σ(z) = {anzeige.a.toFixed(3)} &nbsp;→&nbsp; Tipp:{" "}
             <span
               className={
                 (anzeige.a >= 0.5 ? 1 : 0) === anzeige.t
@@ -387,14 +388,14 @@ export default function FishGradientSchritte({
             >
               {ARTEN[anzeige.a >= 0.5 ? 1 : 0].name}
             </span>
-            <br />L = (a − t)² = {anzeige.L.toFixed(4)}
+            <br />L = (ŷ − y)² = {anzeige.L.toFixed(4)}
           </div>
 
           <div className={styles.rechnung}>
             <strong>2 · bergab</strong>
             {zeigeAnpassung ? (
               <>
-                <br />δ = 2(a−t)·a(1−a) = {vorher.res.delta.toFixed(4)}
+                <br />δ = 2(ŷ−y)·ŷ(1−ŷ) = {vorher.res.delta.toFixed(4)}
                 <br />
                 w₁: {vorher.g.w1.toFixed(3)} − {lr.toFixed(1)}·δ·
                 {vorher.res.x1.toFixed(2)} = {gewichte.w1.toFixed(3)}
@@ -405,14 +406,14 @@ export default function FishGradientSchritte({
                 b:&nbsp; {vorher.g.b.toFixed(3)} − {lr.toFixed(1)}·δ ={" "}
                 {gewichte.b.toFixed(3)}
                 <br />
-                neue Ausgabe für diesen Fisch: a = {aNachher.toFixed(3)}{" "}
+                neue Schätzung für diesen Fisch: ŷ = {aNachher.toFixed(3)}{" "}
                 <span className={styles.ok}>
                   (vorher {vorher.res.a.toFixed(3)})
                 </span>
               </>
             ) : (
               <>
-                <br />δ = 2(a−t)·a(1−a) = {r.delta.toFixed(4)}
+                <br />δ = 2(ŷ−y)·ŷ(1−ŷ) = {r.delta.toFixed(4)}
                 <br />
                 noch nicht angewendet — klick auf «anpassen».
               </>
@@ -450,11 +451,11 @@ export default function FishGradientSchritte({
             trotzdem. Das ist der Unterschied zur Perzeptron-Regel: Dort wurde
             nur bei einem Fehler korrigiert und immer gleich stark. Hier zählt
             die <em>Sicherheit</em>: Ein Fisch knapp neben der Linie (
-            <Tex>{"a \\approx 0{,}5"}</Tex>) zieht kräftig, ein weit entfernter
-            richtig eingeordneter Fisch (<Tex>{"a \\approx t"}</Tex>) fast gar
-            nicht, weil dann <Tex>{"\\delta \\approx 0"}</Tex> ist. Dreh die
-            Lernrate hoch: zu grosse Schritte reissen die Linie bei jedem Fisch
-            komplett herum.
+            <Tex>{"\\hat{y} \\approx 0{,}5"}</Tex>) zieht kräftig, ein weit
+            entfernter richtig eingeordneter Fisch (
+            <Tex>{"\\hat{y} \\approx y"}</Tex>) fast gar nicht, weil dann{" "}
+            <Tex>{"\\delta \\approx 0"}</Tex> ist. Dreh die Lernrate hoch: zu
+            grosse Schritte reissen die Linie bei jedem Fisch komplett herum.
           </p>
           <p className={styles.note}>
             Und darum die Normierung: Im Update steckt <Tex>{"x_i"}</Tex> als
@@ -462,9 +463,10 @@ export default function FishGradientSchritte({
             <Tex>{"x_2 \\approx 0{,}5"}</Tex> — <Tex>{"w_1"}</Tex> macht pro
             Schritt rund 80-mal grössere Sprünge als <Tex>{"w_2"}</Tex>.{" "}
             <Tex>z</Tex> wird riesig, <Tex>{"\\sigma"}</Tex> läuft in die
-            Sättigung (<Tex>{"a = 0"}</Tex> oder <Tex>{"a = 1"}</Tex>), damit
-            wird <Tex>{"\\delta \\approx 0"}</Tex> — und das Lernen steht still.
-            Eine Lernrate, die für <Tex>{"w_2"}</Tex> passt, ist für{" "}
+            Sättigung (<Tex>{"\\hat{y} = 0"}</Tex> oder{" "}
+            <Tex>{"\\hat{y} = 1"}</Tex>), damit wird{" "}
+            <Tex>{"\\delta \\approx 0"}</Tex> — und das Lernen steht still. Eine
+            Lernrate, die für <Tex>{"w_2"}</Tex> passt, ist für{" "}
             <Tex>{"w_1"}</Tex> viel zu gross. Gleich grosse Merkmale → gleich
             grosse Schritte.
           </p>

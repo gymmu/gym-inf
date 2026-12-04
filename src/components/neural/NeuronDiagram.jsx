@@ -418,7 +418,7 @@ export default function NeuronDiagram({
               fontSize="16"
               fill="var(--color-gray-light)"
             >
-              Ausgabe y
+              Ausgabe ŷ
             </text>
           </svg>
         )}
@@ -480,8 +480,8 @@ export default function NeuronDiagram({
             <div className={styles.statValue}>Summe z = {z.toFixed(2)}</div>
             <div className={z >= 0 ? styles.ok : styles.warn}>
               {aktivierung === "step"
-                ? `z ${z >= 0 ? "≥" : "<"} 0  →  y = ${y}`
-                : `σ(z) = ${y.toFixed(3)}`}
+                ? `z ${z >= 0 ? "≥" : "<"} 0  →  ŷ = ${y}`
+                : `ŷ = σ(z) = ${y.toFixed(3)}`}
             </div>
           </div>
 
@@ -1036,7 +1036,7 @@ function SummeAlsGerade({ x, w, b, z, y, teile, aktivierung }) {
         fontSize="14"
         fill="var(--color-gray-light)"
       >
-        Ausgabe y
+        Ausgabe ŷ
       </text>
     </svg>
   );

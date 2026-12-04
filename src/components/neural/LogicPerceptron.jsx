@@ -293,9 +293,11 @@ export default function LogicPerceptron({
                   <Tex>z</Tex>
                 </th>
                 <th>
+                  <Tex>{"\\hat{y}"}</Tex>
+                </th>
+                <th>
                   <Tex>y</Tex>
                 </th>
-                <th>Ziel</th>
               </tr>
             </thead>
             <tbody>
@@ -334,7 +336,7 @@ export default function LogicPerceptron({
               <>
                 <div>
                   Korrigiert mit Beispiel ({letzter.x1}, {letzter.x2}): Ausgabe{" "}
-                  {letzter.y}, Ziel {letzter.t}
+                  ŷ = {letzter.y}, richtig wäre y = {letzter.t}
                 </div>
                 <div>
                   Δw₁ = {lr.toFixed(2)} · {letzter.fehler} · {letzter.x1} ={" "}
@@ -356,7 +358,7 @@ export default function LogicPerceptron({
           </div>
 
           <div className={styles.formel}>
-            <Tex>{"w_i \\leftarrow w_i + \\eta\\,(t - y)\\,x_i"}</Tex>
+            <Tex>{"w_i \\leftarrow w_i + \\eta\\,(y - \\hat{y})\\,x_i"}</Tex>
           </div>
           {aufgabe === "xor" && (
             <p className={`${styles.note} ${styles.warn}`}>

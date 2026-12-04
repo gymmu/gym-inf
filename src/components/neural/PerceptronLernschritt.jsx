@@ -26,7 +26,7 @@ const kl = (v) => (v < 0 ? `(${z2(v)})` : z2(v));
 const KARTEN = [
   { nr: 1, titel: "Beispiel wählen", kurz: "Welcher Punkt kommt dran?" },
   { nr: 2, titel: "Vorwärts rechnen", kurz: "z aus Gewichten und Eingaben" },
-  { nr: 3, titel: "Antwort & Vergleich", kurz: "y bestimmen, t − y messen" },
+  { nr: 3, titel: "Antwort & Vergleich", kurz: "ŷ bestimmen, y − ŷ messen" },
   { nr: 4, titel: "Korrigieren", kurz: "w₁, w₂, b anpassen" },
   { nr: 5, titel: "Probe", kurz: "Stimmt es jetzt?" },
 ];
@@ -193,14 +193,14 @@ export default function PerceptronLernschritt({
                 }`}
                 onClick={() => waehle(k)}
               >
-                {d.name}: ({d.x1}; {d.x2}) → t = {d.t}
+                {d.name}: ({d.x1}; {d.x2}) → y = {d.t}
               </button>
             ))}
           </div>
           <p className={styles.karteText}>
             Gewählt: <strong>{p.name}</strong> mit{" "}
             <Tex>{`(x_1; x_2) = (${z2(p.x1)};\\,${z2(p.x2)})`}</Tex> und{" "}
-            <Tex>{`t = ${p.t}`}</Tex>.
+            <Tex>{`y = ${p.t}`}</Tex>.
           </p>
         </div>
 
@@ -235,9 +235,9 @@ export default function PerceptronLernschritt({
             </p>
             <div className={styles.karteFormel}>
               <Tex>
-                {`y = ${r.y} \\quad (\\text{denn } z ${
+                {`\\hat{y} = ${r.y} \\quad (\\text{denn } z ${
                   r.z >= 0 ? "\\ge" : "<"
-                } 0) \\qquad t - y = ${p.t} - ${r.y} = ${
+                } 0) \\qquad y - \\hat{y} = ${p.t} - ${r.y} = ${
                   r.fehler > 0 ? "+" : ""
                 }${r.fehler}`}
               </Tex>
@@ -307,7 +307,7 @@ export default function PerceptronLernschritt({
                   r.n2,
                 )}\\cdot ${kl(p.x2)} + ${kl(r.nb)} = ${z2(
                   r.zNeu,
-                )} \\;\\Rightarrow\\; y = ${r.yNeu}`}
+                )} \\;\\Rightarrow\\; \\hat{y} = ${r.yNeu}`}
               </Tex>
             </div>
             <p className={styles.karteText}>
@@ -361,10 +361,10 @@ export default function PerceptronLernschritt({
                 <Tex>z</Tex>
               </th>
               <th>
-                <Tex>y</Tex>
+                <Tex>{"\\hat{y}"}</Tex>
               </th>
               <th>
-                <Tex>{"t-y"}</Tex>
+                <Tex>{"y-\\hat{y}"}</Tex>
               </th>
               <th>
                 <Tex>{"w_1"}</Tex>

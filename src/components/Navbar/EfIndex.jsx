@@ -341,6 +341,11 @@ export default function EfIndex() {
             label: "Theorie: Perzeptron, Ziffernerkennung, tiefe Netze",
           },
           {
+            type: "aufgaben",
+            to: "ef/ki-aufgaben-ziffernerkennung-code",
+            label: "Miniprojekt: Ziffernerkennung mit Code",
+          },
+          {
             type: "theorie",
             to: "ef/ki-lineare-regression",
             label: "Theorie: Lineare Regression",

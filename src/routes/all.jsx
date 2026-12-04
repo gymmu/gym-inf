@@ -251,6 +251,9 @@ const EFKINeuronaleNetze = lazy(
 const EFKINeuronaleNetzeRegression = lazy(
   () => import("@pages-ef/ki-neuronale-netze-regression.jsx"),
 );
+const EFKIAufgabenZiffernerkennungCode = lazy(
+  () => import("@pages-ef/ki-aufgaben-ziffernerkennung-code.jsx"),
+);
 const EFKIKlassifikation = lazy(
   () => import("@pages-ef/ki-klassifikation.jsx"),
 );
@@ -632,6 +635,10 @@ export const routes = [
       {
         path: "ef/ki-neuronale-netze",
         element: <EFKINeuronaleNetze />,
+      },
+      {
+        path: "ef/ki-aufgaben-ziffernerkennung-code",
+        element: <EFKIAufgabenZiffernerkennungCode />,
       },
       {
         path: "ef/ki-klassifikation",
