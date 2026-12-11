@@ -146,6 +146,90 @@
         }
       ],
       "id": "q7"
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Welche vier Schichten benutzen wir, um die Arbeit im Netz zu ordnen?",
+      "answers": [
+        {
+          "text": "Anwendung, Transport, Internet, Netzzugang",
+          "correct": true
+        },
+        {
+          "text": "Browser, Kabel, Router, Server",
+          "correct": false
+        },
+        {
+          "text": "Text, Zahlen, Bits, Pakete",
+          "correct": false
+        },
+        {
+          "text": "Sender, Leitung, Empfänger, Antwort",
+          "correct": false
+        }
+      ],
+      "id": "q8"
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Auf welcher Schicht arbeitet ein Router, wenn er ein Paket weiterleitet?",
+      "answers": [
+        {
+          "text": "Anwendungsschicht",
+          "correct": false
+        },
+        {
+          "text": "Transportschicht",
+          "correct": false
+        },
+        {
+          "text": "Internetschicht",
+          "correct": true
+        },
+        {
+          "text": "Er arbeitet auf allen vier Schichten gleichzeitig",
+          "correct": false
+        }
+      ],
+      "id": "q9"
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Was passiert beim Senden auf dem Weg von der Anwendungs- hinunter zur Netzzugangsschicht?",
+      "answers": [
+        {
+          "text": "Jede Schicht klebt ihre eigenen Zusatzinformationen (ein Etikett) an",
+          "correct": true
+        },
+        {
+          "text": "Jede Schicht entfernt einen Teil der Nachricht, damit sie kleiner wird",
+          "correct": false
+        },
+        {
+          "text": "Die Nachricht wird auf jeder Schicht neu verschlüsselt",
+          "correct": false
+        },
+        {
+          "text": "Nichts — die Nachricht wird unverändert durchgereicht",
+          "correct": false
+        }
+      ],
+      "id": "q10"
+    },
+    {
+      "type": "true-false",
+      "question": "Die Transportschicht sorgt dafür, dass Pakete nummeriert und am Ziel wieder in die richtige Reihenfolge gebracht werden.",
+      "answers": [
+        {
+          "text": "Wahr",
+          "correct": true
+        },
+        {
+          "text": "Falsch",
+          "correct": false
+        }
+      ],
+      "id": "q11"
     }
   ]
 }

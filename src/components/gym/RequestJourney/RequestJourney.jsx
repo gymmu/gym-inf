@@ -1,162 +1,186 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import style from "./RequestJourney.module.css";
 
 /**
  * RequestJourney — «Was passiert, wenn ich einen Link anklicke?»
  *
- * Begleitet eine einzige Frage durch neun Schritte:
- * Klick → Anfragetext → Bits → Pakete → Hinweg → Server → HTML → Rückweg →
- * fertige Seite.
+ * Einstiegs-Version für die FMS: bewusst einfach gehalten.
+ *   - Kein HTTP, sondern ein selbst erfundenes Mini-Protokoll (HOLE / HIER).
+ *   - Die Kodierung wird explizit über die ASCII-Tabelle gezeigt.
+ *   - Alles passt in *ein* Paket — Hinweg wie Rückweg.
  *
- * Der Weg wird zuerst mit **einer** Route gezeigt (alles bleibt in der
- * Reihenfolge), danach kann über den Schalter auf **mehrere Routen**
- * umgestellt werden — dann kommen die Pakete durcheinander an und die
- * Sequenznummern werden gebraucht.
+ * Darstellung: Die ganze Grafik wird auf einer Bühne mit fixer Grösse
+ * (CANVAS_W × CANVAS_H) aufgebaut und als Ganzes skaliert. Dadurch sieht das
+ * Layout auf jeder Bildschirmbreite identisch aus und springt beim Wechseln
+ * der Schritte nicht herum (wichtig für Video-Aufnahmen).
  */
 
+// ─── Bühnenmasse (16:9) ───────────────────────────────────────
+const CANVAS_W = 1120;
+const CANVAS_H = 630;
+
 // ─── Inhalte ──────────────────────────────────────────────────
-const URL_TEXT = "https://www.schule.ch/index.html";
+const URL_TEXT = "schule.ch → startseite";
 
-const REQUEST_LINES = [
-  "GET /index.html HTTP/1.1",
-  "Host: www.schule.ch",
-  "Accept: text/html",
-];
-const REQUEST_TEXT = REQUEST_LINES.join("\n");
+/** Unser Mini-Protokoll: eine Zeile Text. */
+const REQUEST_TEXT = "HOLE startseite";
+/** Die Antwort ist die Seite selbst — ganz einfaches HTML. */
+const RESPONSE_TEXT = "<h1>Willkommen!</h1>";
 
-const RESPONSE_HEAD = ["HTTP/1.1 200 OK", "Content-Type: text/html"];
-const RESPONSE_HTML = [
-  "<html>",
-  "  <body>",
-  "    <h1>Willkommen!</h1>",
-  "    <p>Schön, dass du da bist.</p>",
-  "  </body>",
-  "</html>",
-];
-const RESPONSE_TEXT = [...RESPONSE_HEAD, "", ...RESPONSE_HTML].join("\n");
+const PAGE_TITLE = "Willkommen!";
 
-// Zeichen, die im Bit-Schritt ausführlich gezeigt werden.
-const withIds = (text, prefix) =>
-  text.split("").map((ch, i) => ({ id: `${prefix}${i}`, ch }));
-
-const DEMO_CHARS = withIds("GET /", "req");
-const DEMO_HTML_CHARS = withIds("<h1>", "res");
-
-const REQUEST_PACKETS = 2;
-const RESPONSE_PACKETS = 4;
+const IP_CLIENT = "84.12.7.3";
+const IP_SERVER = "93.184.216.34";
 
 // ─── Hilfsfunktionen ──────────────────────────────────────────
 function toBits(ch) {
   return ch.charCodeAt(0).toString(2).padStart(8, "0");
 }
 
-/** Text in n möglichst gleich grosse Stücke zerlegen. */
-function chunkText(text, n) {
-  const size = Math.ceil(text.length / n);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    out.push({
-      id: `p${i}`,
-      seq: i + 1,
-      text: text.slice(i * size, (i + 1) * size),
-    });
-  }
-  return out;
+/** Text → [{ id, ch, code, bits }] */
+function encode(text) {
+  return text.split("").map((ch, i) => ({
+    id: `c${i}`,
+    ch,
+    code: ch.charCodeAt(0),
+    bits: toBits(ch),
+  }));
 }
 
+/** 8 Bits als zwei Vierergruppen: «0100 1000». */
+function groupBits(bits) {
+  return `${bits.slice(0, 4)} ${bits.slice(4)}`;
+}
+
+const ASCII_FIRST = 32;
+const ASCII_LAST = 126;
+const ASCII_CODES = Array.from(
+  { length: ASCII_LAST - ASCII_FIRST + 1 },
+  (_, i) => ASCII_FIRST + i,
+);
+
 // ─── Netzplan ─────────────────────────────────────────────────
-const PC = { x: 70, y: 135 };
-const SERVER = { x: 580, y: 135 };
+const PC = { x: 95, y: 150 };
+const SERVER = { x: 985, y: 150 };
 const ROUTERS = [
-  { idx: 0, x: 325, y: 50, label: "Router A" },
-  { idx: 1, x: 325, y: 135, label: "Router B" },
-  { idx: 2, x: 325, y: 220, label: "Router C" },
+  { idx: 0, x: 540, y: 52, label: "Router A" },
+  { idx: 1, x: 540, y: 150, label: "Router B" },
+  { idx: 2, x: 540, y: 248, label: "Router C" },
 ];
 const ROUTE_COLORS = ["#fe8019", "#d3869b", "#8ec07c"];
 
-// Laufzeit pro Route (Anteil der Gesamtanimation)
-const ROUTE_DURATION = [0.62, 0.48, 0.56];
-const SINGLE_DURATION = 0.5;
-
-const TRAVEL_MS = 5200;
-
-/**
- * Plant für jedes Paket Start- und Endzeit sowie die benutzte Route.
- * @param {number} count Anzahl Pakete
- * @param {boolean} multi mehrere Routen erlaubt?
- */
-function planPackets(count, multi) {
-  return Array.from({ length: count }, (_, i) => {
-    if (!multi) {
-      const start = i * 0.11;
-      return { i, route: 1, start, end: start + SINGLE_DURATION };
-    }
-    const route = i % ROUTERS.length;
-    const start = i * 0.07;
-    return { i, route, start, end: start + ROUTE_DURATION[route] };
-  });
+/** Zufälliger Router — aber nie derselbe wie beim letzten Mal. */
+function pickRoute(prev) {
+  const options = ROUTERS.map((r) => r.idx).filter((i) => i !== prev);
+  return options[Math.floor(Math.random() * options.length)];
 }
+
+const TRAVEL_MS = 4200;
 
 // ─── Schritte ─────────────────────────────────────────────────
 const STEPS = [
   {
     id: "click",
+    layers: [],
     title: "Du klickst auf einen Link",
-    lead: "Der Browser kennt jetzt eine Adresse — mehr nicht. Die Seite selbst liegt auf einem fremden Computer.",
+    lead: "Dein Computer kennt jetzt nur eine Adresse. Die Seite selbst liegt auf einem fremden Computer.",
   },
   {
     id: "request",
+    layers: ["app"],
     title: "Der Browser schreibt eine Anfrage",
-    lead: "Die Anfrage ist reiner Text. Drei Zeilen genügen, um eine Seite zu bestellen.",
+    lead: "Die Anfrage ist reiner Text: eine kurze Zeile, die der Server versteht.",
+  },
+  {
+    id: "ascii",
+    layers: ["app"],
+    title: "Jedes Zeichen bekommt seine ASCII-Nummer",
+    lead: "Die ASCII-Tabelle sagt, welche Zahl zu welchem Zeichen gehört.",
   },
   {
     id: "bits",
-    title: "Text wird zu Bytes und Bits",
-    lead: "Jedes Zeichen bekommt seine ASCII-Nummer, jede Nummer wird zu 8 Bits.",
+    layers: ["app"],
+    title: "Jede Nummer wird zu 8 Bits",
+    lead: "Ein Kabel kennt nur zwei Zustände: Strom an (1) und Strom aus (0).",
   },
   {
-    id: "packets",
-    title: "Bits werden in Pakete verpackt",
-    lead: "Kein Kabel überträgt die Bits am Stück. Sie werden in Pakete mit Adressetikett zerlegt.",
+    id: "packet",
+    layers: ["tra", "net"],
+    title: "Alles kommt in ein Paket",
+    lead: "Bits allein finden den Weg nicht. Sie brauchen ein Etikett mit Absender und Empfänger.",
   },
   {
     id: "travel-out",
-    title: "Die Pakete reisen zum Server",
-    lead: "Router für Router, bis sie beim Zielcomputer ankommen.",
+    layers: ["net", "link"],
+    title: "Das Paket reist zum Server",
+    lead: "Jeder Router schaut auf die Zieladresse und reicht das Paket einen Schritt weiter.",
     travel: "out",
   },
   {
     id: "server",
-    title: "Der Server baut die Antwort",
-    lead: "Er setzt die Anfrage zusammen, liest sie und erzeugt die gewünschte HTML-Datei.",
-  },
-  {
-    id: "response-bits",
-    title: "HTML wird zu Bits und Paketen",
-    lead: "Genau gleich wie vorhin — nur in die andere Richtung.",
+    layers: ["link", "net", "tra", "app"],
+    title: "Der Server versteht die Anfrage",
+    lead: "Paket öffnen, Bits zurück in Text verwandeln, Antwort schicken: die Seite als HTML.",
   },
   {
     id: "travel-back",
+    layers: ["net", "link"],
     title: "Die Antwort reist zurück",
-    lead: "Dieselbe Mechanik, dieselben Router, umgekehrte Adressen.",
+    lead: "Gleiches Spiel, ein Paket — nur Absender und Empfänger sind vertauscht.",
     travel: "back",
   },
   {
     id: "render",
+    layers: ["link", "net", "tra", "app"],
     title: "Der Browser zeigt die Seite an",
-    lead: "Pakete sortieren, Bits zu Text, Text als Seite darstellen — fertig.",
+    lead: "Bits zu Text, HTML lesen, Seite darstellen — fertig.",
   },
 ];
 
+// ─── Schichten (vereinfachtes Schichtenmodell) ────────────────
+const LAYER_INFO = {
+  app: { name: "Anwendungsschicht", color: "var(--color-yellow)" },
+  tra: { name: "Transportschicht", color: "var(--color-aqua)" },
+  net: { name: "Internetschicht", color: "var(--color-blue)" },
+  link: { name: "Netzzugangsschicht", color: "var(--color-green)" },
+};
+
 // ─── Kleine Bausteine ─────────────────────────────────────────
+function LayerChips({ ids }) {
+  if (!ids || ids.length === 0) return null;
+  return (
+    <div className={style.layerChips}>
+      <span className={style.layerChipsLabel}>Schicht:</span>
+      {ids.map((id) => (
+        <span
+          key={id}
+          className={style.layerChip}
+          style={{ "--c": LAYER_INFO[id].color }}
+        >
+          {LAYER_INFO[id].name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function BitRow({ bits }) {
-  const cells = bits.split("").map((b, j) => ({ id: `b${j}`, b }));
+  const cells = bits
+    .split("")
+    .map((b, j) => ({ id: `b${j}`, b, gap: j === 3 }));
   return (
     <div className={style.bitRow}>
       {cells.map((cell) => (
         <span
           key={cell.id}
-          className={`${style.bit} ${cell.b === "1" ? style.bitOn : ""}`}
+          className={`${style.bit} ${cell.b === "1" ? style.bitOn : ""} ${cell.gap ? style.bitGap : ""}`}
         >
           {cell.b}
         </span>
@@ -165,35 +189,90 @@ function BitRow({ bits }) {
   );
 }
 
-function CharColumn({ ch }) {
-  const isSpace = ch === " ";
+function AsciiTable({ highlight }) {
+  const used = new Set(highlight.split("").map((c) => c.charCodeAt(0)));
   return (
-    <div className={style.charCol}>
-      <div className={`${style.charBox} ${isSpace ? style.charSpace : ""}`}>
-        {isSpace ? "␣" : ch}
-      </div>
-      <div className={style.arrowDown}>↓</div>
-      <div className={style.asciiBox}>{ch.charCodeAt(0)}</div>
-      <div className={style.arrowDown}>↓</div>
-      <BitRow bits={toBits(ch)} />
+    <div className={style.asciiTable}>
+      {ASCII_CODES.map((c) => (
+        <div
+          key={c}
+          className={`${style.asciiCell} ${used.has(c) ? style.asciiCellOn : ""}`}
+        >
+          <span className={style.asciiChar}>
+            {c === 32 ? "␣" : String.fromCharCode(c)}
+          </span>
+          <span className={style.asciiCode}>{c}</span>
+        </div>
+      ))}
     </div>
   );
 }
 
-function PacketCard({ seq, total, from, to, payload, color }) {
+/** Zeichen → Nummer (→ Bits) als Spaltenstreifen. */
+function EncodeStrip({ text, showBits }) {
+  const chars = encode(text);
+  return (
+    <div className={style.encodeStrip}>
+      {chars.map((c) => (
+        <div key={c.id} className={style.encodeCol}>
+          <div
+            className={`${style.charBox} ${c.ch === " " ? style.charSpace : ""}`}
+          >
+            {c.ch === " " ? "␣" : c.ch}
+          </div>
+          <div className={style.arrowDown}>↓</div>
+          <div className={style.asciiBox}>{c.code}</div>
+          {showBits && (
+            <>
+              <div className={style.arrowDown}>↓</div>
+              <BitRow bits={c.bits} />
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Bits als saubere Byte-Blöcke: Zeichen oben, 8 Bits in zwei Vierergruppen. */
+function ByteGrid({ text, max }) {
+  const chars = encode(text);
+  const shown = typeof max === "number" ? chars.slice(0, max) : chars;
+  const rest = chars.length - shown.length;
+  return (
+    <div className={style.byteGrid}>
+      {shown.map((c) => (
+        <div key={c.id} className={style.byte}>
+          <span className={style.byteChar}>{c.ch === " " ? "␣" : c.ch}</span>
+          <span className={style.byteBits}>{groupBits(c.bits)}</span>
+        </div>
+      ))}
+      {rest > 0 && <div className={style.byteMore}>… + {rest} Bytes</div>}
+    </div>
+  );
+}
+
+function Packet({ text, from, to, color, label, max }) {
   return (
     <div className={style.packet} style={{ "--pkt": color }}>
       <div className={style.packetHead}>
-        <span>Paket {seq}</span>
-        <span>
-          Seq {seq}/{total}
-        </span>
+        <span>📦 {label}</span>
+        <span>{text.length * 8} Bits Inhalt</span>
       </div>
       <div className={style.packetMeta}>
-        <span>von {from}</span>
-        <span>an {to}</span>
+        <span>
+          <b>Absender:</b> {from}
+        </span>
+        <span>
+          <b>Empfänger:</b> {to}
+        </span>
       </div>
-      <pre className={style.packetBody}>{payload}</pre>
+      <div className={style.packetBody}>
+        <ByteGrid text={text} max={max} />
+      </div>
+      <div className={style.packetFoot}>
+        das bedeutet: <code>{text}</code>
+      </div>
     </div>
   );
 }
@@ -201,18 +280,44 @@ function PacketCard({ seq, total, from, to, payload, color }) {
 // ─── Hauptkomponente ──────────────────────────────────────────
 export default function RequestJourney() {
   const [stepIdx, setStepIdx] = useState(0);
-  const [multiRoute, setMultiRoute] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [routeIdx, setRouteIdx] = useState(() => pickRoute(-1));
+  const [playId, setPlayId] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [scale, setScale] = useState(1);
+  const [host, setHost] = useState(null);
 
   const rafRef = useRef(null);
   const startRef = useRef(null);
 
   const step = STEPS[stepIdx];
-  const isTravel = Boolean(step.travel);
+  const travelDir = step.travel ?? null;
+  const isTravel = Boolean(travelDir);
   const outbound = step.travel === "out";
+  const router = ROUTERS[routeIdx];
+  const routeColor = ROUTE_COLORS[routeIdx];
 
-  const packetCount = outbound ? REQUEST_PACKETS : RESPONSE_PACKETS;
-  const plan = planPackets(packetCount, multiRoute);
+  const go = useCallback(
+    (delta) =>
+      setStepIdx((i) => Math.min(STEPS.length - 1, Math.max(0, i + delta))),
+    [],
+  );
+
+  // ─── Skalierung auf die verfügbare Fläche ───────────────────
+  useLayoutEffect(() => {
+    if (!host) return;
+    const measure = () => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      const byW = w / CANVAS_W;
+      const next = fullscreen ? Math.min(byW, h / CANVAS_H) : Math.min(byW, 1);
+      setScale(next > 0 ? next : 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, [host, fullscreen]);
 
   // ─── Animation ──────────────────────────────────────────────
   const play = useCallback(() => {
@@ -228,65 +333,85 @@ export default function RequestJourney() {
     rafRef.current = requestAnimationFrame(tick);
   }, []);
 
-  // Schlüssel wechselt, sobald ein anderer Reise-Schritt oder ein anderer
-  // Routen-Modus gewählt wird — dann startet die Animation neu.
-  const travelKey = isTravel ? `${step.id}|${multiRoute}` : "";
+  /** Paket losschicken: zufälliger Router, Animation von vorne. */
+  const send = useCallback(() => {
+    setRouteIdx((prev) => pickRoute(prev));
+    setPlayId((n) => n + 1);
+  }, []);
 
+  // Beim Betreten eines Reise-Schritts automatisch senden.
   useEffect(() => {
-    if (!travelKey) {
+    if (!travelDir) {
       cancelAnimationFrame(rafRef.current);
       setProgress(0);
       return;
     }
+    send();
+  }, [travelDir, send]);
+
+  useEffect(() => {
+    if (!isTravel || playId === 0) return;
     play();
     return () => cancelAnimationFrame(rafRef.current);
-  }, [travelKey, play]);
+  }, [playId, isTravel, play]);
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
-  // ─── Paketpositionen ────────────────────────────────────────
+  // ─── Tastatur im Vollbild ───────────────────────────────────
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setFullscreen(false);
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        go(1);
+      }
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [fullscreen, go]);
+
+  // ─── Paketposition ──────────────────────────────────────────
   const from = outbound ? PC : SERVER;
   const dest = outbound ? SERVER : PC;
+  let pktX = from.x;
+  let pktY = from.y;
+  if (progress < 0.5) {
+    const t = progress / 0.5;
+    pktX = from.x + (router.x - from.x) * t;
+    pktY = from.y + (router.y - from.y) * t;
+  } else {
+    const t = (progress - 0.5) / 0.5;
+    pktX = router.x + (dest.x - router.x) * t;
+    pktY = router.y + (dest.y - router.y) * t;
+  }
+  const arrived = progress >= 1;
 
-  const moving = plan.map((p) => {
-    const local = Math.min(
-      Math.max((progress - p.start) / (p.end - p.start), 0),
-      1,
-    );
-    const router = ROUTERS[p.route];
-    let x;
-    let y;
-    if (local < 0.5) {
-      const t = local / 0.5;
-      x = from.x + (router.x - from.x) * t;
-      y = from.y + (router.y - from.y) * t;
-    } else {
-      const t = (local - 0.5) / 0.5;
-      x = router.x + (dest.x - router.x) * t;
-      y = router.y + (dest.y - router.y) * t;
-    }
-    return { ...p, x, y, local, arrived: progress >= p.end };
-  });
-
-  const arrivalOrder = [...plan]
-    .sort((a, b) => a.end - b.end)
-    .filter((p) => progress >= p.end);
-
-  const activeRoutes = multiRoute ? [0, 1, 2] : [1];
-
-  // ─── Render ─────────────────────────────────────────────────
-  return (
-    <div className={style.wrapper}>
-      {/* Leitfrage */}
-      <div className={style.question}>
-        <span className={style.questionMark}>?</span>
-        <p>
-          Wie kommt die Information von einem <strong>fremden Computer</strong>{" "}
-          auf meinen Bildschirm?
-        </p>
+  // ─── Bühne ──────────────────────────────────────────────────
+  const canvas = (
+    <div className={style.canvas} style={{ transform: `scale(${scale})` }}>
+      <div className={style.topBar}>
+        <div className={style.question}>
+          <span className={style.questionMark}>?</span>
+          <p>
+            Wie kommt eine Seite von einem <strong>fremden Computer</strong> auf
+            meinen Bildschirm?
+          </p>
+        </div>
+        <button
+          type="button"
+          className={style.fsBtn}
+          onClick={() => setFullscreen((v) => !v)}
+        >
+          {fullscreen ? "✕ Vollbild beenden" : "⛶ Vollbild"}
+        </button>
       </div>
 
-      {/* Schrittleiste */}
       <ol className={style.stepBar}>
         {STEPS.map((s, i) => (
           <li key={s.id}>
@@ -303,157 +428,171 @@ export default function RequestJourney() {
       </ol>
 
       <div className={style.stepHead}>
-        <h4>
-          Schritt {stepIdx + 1}: {step.title}
-        </h4>
+        <div className={style.stepHeadRow}>
+          <h4>
+            Schritt {stepIdx + 1}: {step.title}
+          </h4>
+          <LayerChips ids={step.layers} />
+        </div>
         <p>{step.lead}</p>
       </div>
 
-      {/* Bühne */}
       <div className={style.stage}>
+        {/* 1 ─ Klick */}
         {step.id === "click" && (
-          <div className={style.browser}>
-            <div className={style.browserBar}>
-              <span className={style.dots}>
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className={style.urlBar}>{URL_TEXT}</span>
+          <div className={style.twoCol}>
+            <div className={style.browser}>
+              <div className={style.browserBar}>
+                <span className={style.dots}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className={style.urlBar}>{URL_TEXT}</span>
+              </div>
+              <div className={style.browserBody}>
+                <p className={style.clickLine}>
+                  Du klickst auf <span className={style.link}>Startseite</span>{" "}
+                  <span className={style.cursor}>🖱️</span>
+                </p>
+              </div>
             </div>
-            <div className={style.browserBody}>
-              <p className={style.clickLine}>
-                Du klickst auf <span className={style.link}>Startseite</span>{" "}
-                <span className={style.cursor}>🖱️</span>
-              </p>
-              <p className={style.muted}>
-                Auf deinem Computer liegt diese Seite nicht. Sie liegt auf einem
-                Computer, der irgendwo auf der Welt steht und ständig läuft —
-                einem <strong>Server</strong>.
-              </p>
-              <p className={style.muted}>
-                Dein Computer muss den Server also fragen. Und dazu braucht es
-                eine Nachricht, die durch Kabel passt.
-              </p>
+            <div className={style.panel}>
+              <div className={style.panelTitle}>Das Problem</div>
+              <ul className={style.explainList}>
+                <li>Die Seite liegt nicht auf deinem Computer.</li>
+                <li>
+                  Sie liegt auf einem <strong>Server</strong> — einem Computer,
+                  der rund um die Uhr läuft und wartet, bis er gefragt wird.
+                </li>
+                <li>
+                  Dein Computer muss ihn also <em>anschreiben</em> — mit einer
+                  Nachricht, die durch ein Kabel passt.
+                </li>
+              </ul>
             </div>
           </div>
         )}
 
+        {/* 2 ─ Anfrage */}
         {step.id === "request" && (
           <div className={style.twoCol}>
             <div className={style.panel}>
-              <div className={style.panelTitle}>Was der Browser schickt</div>
-              <pre className={style.code}>{REQUEST_TEXT}</pre>
+              <div className={style.panelTitle}>Was dein Computer schickt</div>
+              <div className={style.bigCode}>{REQUEST_TEXT}</div>
+              <p className={style.muted}>
+                Das ist alles: <strong>{REQUEST_TEXT.length} Zeichen</strong>{" "}
+                Text.
+              </p>
             </div>
             <div className={style.panel}>
-              <div className={style.panelTitle}>Zeile für Zeile</div>
+              <div className={style.panelTitle}>Warum geht das so einfach?</div>
               <ul className={style.explainList}>
+                <li>Beide Seiten haben sich auf feste Wörter geeinigt.</li>
                 <li>
-                  <code>GET</code> — «gib mir», ohne etwas zu verändern.
+                  Eine solche Abmachung nennt man <strong>Protokoll</strong>.
                 </li>
                 <li>
-                  <code>/index.html</code> — welche Datei genau.
-                </li>
-                <li>
-                  <code>Host:</code> — auf welcher Website; ein Server bedient
-                  oft viele.
-                </li>
-                <li>
-                  <code>Accept:</code> — womit der Browser umgehen kann.
+                  Der Server liest <code>HOLE startseite</code> und weiss: Diese
+                  Seite soll ich schicken.
                 </li>
               </ul>
               <p className={style.muted}>
-                Das ist alles. {REQUEST_TEXT.length} Zeichen Text.
+                Echte Browser schreiben etwas mehr in die Anfrage — das Prinzip
+                bleibt genau dieses.
               </p>
             </div>
           </div>
         )}
 
-        {step.id === "bits" && (
-          <div className={style.bitsStage}>
-            <div className={style.charRow}>
-              {DEMO_CHARS.map((c) => (
-                <CharColumn key={c.id} ch={c.ch} />
-              ))}
-              <div className={style.charMore}>…</div>
+        {/* 3 ─ ASCII */}
+        {step.id === "ascii" && (
+          <div className={style.column}>
+            <div className={style.sectionLabel}>
+              ASCII-Tabelle — jedes Zeichen hat eine feste Nummer
             </div>
+            <AsciiTable highlight={REQUEST_TEXT} />
+            <div className={style.sectionLabel}>
+              Nachschlagen für <code>{REQUEST_TEXT}</code>
+            </div>
+            <EncodeStrip text={REQUEST_TEXT} showBits={false} />
+          </div>
+        )}
+
+        {/* 4 ─ Bits */}
+        {step.id === "bits" && (
+          <div className={style.column}>
+            <EncodeStrip text={REQUEST_TEXT} showBits />
             <div className={style.countBox}>
-              <strong>{REQUEST_TEXT.length} Zeichen</strong> × 8 Bits ={" "}
-              <strong>{REQUEST_TEXT.length * 8} Bits</strong>
+              <span>
+                <strong>{REQUEST_TEXT.length} Zeichen</strong> × 8 Bits ={" "}
+                <strong>{REQUEST_TEXT.length * 8} Bits</strong>
+              </span>
               <span className={style.muted}>
-                Ein Kabel kennt nur Strom an (1) und Strom aus (0). Mehr braucht
-                es nicht.
+                Jede Nummer wird im Zweiersystem geschrieben, immer mit 8
+                Stellen — das ist ein <strong>Byte</strong>. Zur besseren
+                Lesbarkeit zeigen wir es in zwei Vierergruppen.
               </span>
             </div>
           </div>
         )}
 
-        {step.id === "packets" && (
-          <>
-            <div className={style.packetRow}>
-              {chunkText(REQUEST_TEXT, REQUEST_PACKETS).map((part) => (
-                <PacketCard
-                  key={part.id}
-                  seq={part.seq}
-                  total={REQUEST_PACKETS}
-                  from="84.12.7.3 (du)"
-                  to="93.184.216.34 (Server)"
-                  payload={part.text}
-                  color={ROUTE_COLORS[1]}
-                />
-              ))}
+        {/* 5 ─ Paket */}
+        {step.id === "packet" && (
+          <div className={style.twoCol}>
+            <Packet
+              text={REQUEST_TEXT}
+              from={`${IP_CLIENT} (du)`}
+              to={`${IP_SERVER} (Server)`}
+              color={ROUTE_COLORS[1]}
+              label="Anfrage"
+            />
+            <div className={style.panel}>
+              <div className={style.panelTitle}>Warum ein Paket?</div>
+              <ul className={style.explainList}>
+                <li>
+                  Die Bits allein sagen niemandem, <em>wohin</em> sie sollen.
+                </li>
+                <li>
+                  Darum kommt vorne ein Etikett dran: Absender- und
+                  Empfänger-Adresse (die <strong>IP-Adressen</strong>).
+                </li>
+                <li>
+                  Unsere Nachricht ist kurz — sie passt vollständig in{" "}
+                  <strong>ein einziges Paket</strong>.
+                </li>
+              </ul>
+              <p className={style.muted}>
+                Grosse Dateien wie Bilder oder Videos passen nicht in ein Paket.
+                Sie werden in viele Pakete zerlegt und am Ziel wieder
+                zusammengesetzt.
+              </p>
             </div>
-            <p className={style.muted}>
-              Jedes Paket trägt <strong>Absender</strong>,{" "}
-              <strong>Empfänger</strong> und eine <strong>Sequenznummer</strong>
-              . Damit findet es den Weg — und weiss, an welche Stelle es gehört.
-            </p>
-          </>
+          </div>
         )}
 
+        {/* 6 + 8 ─ Reise */}
         {isTravel && (
           <div className={style.travel}>
-            <div className={style.travelControls}>
-              <div className={style.routeSwitch}>
-                <button
-                  type="button"
-                  className={`${style.toggleBtn} ${!multiRoute ? style.toggleActive : ""}`}
-                  onClick={() => setMultiRoute(false)}
-                >
-                  Eine Route
-                </button>
-                <button
-                  type="button"
-                  className={`${style.toggleBtn} ${multiRoute ? style.toggleActive : ""}`}
-                  onClick={() => setMultiRoute(true)}
-                >
-                  Mehrere Routen
-                </button>
-              </div>
-              <button type="button" className={style.playBtn} onClick={play}>
-                ▶ Nochmal senden
-              </button>
-            </div>
-
             <svg
-              viewBox="0 0 700 270"
+              viewBox="0 0 1080 300"
               className={style.map}
-              aria-label="Weg der Pakete durch das Netz"
+              aria-label="Weg des Pakets durch das Netz"
             >
-              {/* Leitungen */}
+              <title>Weg des Pakets durch das Netz</title>
               {ROUTERS.map((r) => {
-                const on = activeRoutes.includes(r.idx);
+                const on = r.idx === routeIdx;
                 return (
-                  <g key={r.label} opacity={on ? 1 : 0.12}>
+                  <g key={r.label} opacity={on ? 1 : 0.15}>
                     <line
                       x1={PC.x}
                       y1={PC.y}
                       x2={r.x}
                       y2={r.y}
                       stroke={ROUTE_COLORS[r.idx]}
-                      strokeWidth={2}
-                      strokeDasharray="6 5"
-                      opacity={0.55}
+                      strokeWidth={2.5}
+                      strokeDasharray="7 6"
+                      opacity={0.6}
                     />
                     <line
                       x1={r.x}
@@ -461,60 +600,68 @@ export default function RequestJourney() {
                       x2={SERVER.x}
                       y2={SERVER.y}
                       stroke={ROUTE_COLORS[r.idx]}
-                      strokeWidth={2}
-                      strokeDasharray="6 5"
-                      opacity={0.55}
+                      strokeWidth={2.5}
+                      strokeDasharray="7 6"
+                      opacity={0.6}
                     />
                   </g>
                 );
               })}
 
-              {/* Knoten */}
               <g>
                 <circle
                   cx={PC.x}
                   cy={PC.y}
-                  r={30}
+                  r={34}
                   fill="#3c3836"
                   stroke="#83a598"
                   strokeWidth={2.5}
                 />
-                <text x={PC.x} y={PC.y + 7} textAnchor="middle" fontSize={22}>
+                <text x={PC.x} y={PC.y + 9} textAnchor="middle" fontSize={26}>
                   💻
                 </text>
                 <text
                   x={PC.x}
-                  y={PC.y + 48}
+                  y={PC.y + 56}
                   textAnchor="middle"
                   fill="#83a598"
-                  fontSize={12}
+                  fontSize={13}
                   fontWeight="700"
                 >
-                  dein PC
+                  dein Computer
+                </text>
+                <text
+                  x={PC.x}
+                  y={PC.y + 72}
+                  textAnchor="middle"
+                  fill="#928374"
+                  fontSize={11}
+                >
+                  {IP_CLIENT}
                 </text>
               </g>
 
               {ROUTERS.map((r) => {
-                const on = activeRoutes.includes(r.idx);
+                const on = r.idx === routeIdx;
                 return (
-                  <g key={r.label} opacity={on ? 1 : 0.2}>
+                  <g key={r.label} opacity={on ? 1 : 0.25}>
                     <circle
                       cx={r.x}
                       cy={r.y}
-                      r={24}
+                      r={26}
                       fill="#3c3836"
                       stroke={ROUTE_COLORS[r.idx]}
                       strokeWidth={2.5}
                     />
-                    <text x={r.x} y={r.y + 6} textAnchor="middle" fontSize={17}>
+                    <text x={r.x} y={r.y + 7} textAnchor="middle" fontSize={19}>
                       📡
                     </text>
                     <text
                       x={r.x}
-                      y={r.y + 40}
+                      y={r.y - 36}
                       textAnchor="middle"
                       fill={ROUTE_COLORS[r.idx]}
-                      fontSize={11}
+                      fontSize={12}
                       fontWeight="700"
                     >
                       {r.label}
@@ -527,197 +674,154 @@ export default function RequestJourney() {
                 <circle
                   cx={SERVER.x}
                   cy={SERVER.y}
-                  r={30}
+                  r={34}
                   fill="#3c3836"
                   stroke="#b8bb26"
                   strokeWidth={2.5}
                 />
                 <text
                   x={SERVER.x}
-                  y={SERVER.y + 7}
+                  y={SERVER.y + 9}
                   textAnchor="middle"
-                  fontSize={22}
+                  fontSize={26}
                 >
                   🖥️
                 </text>
                 <text
                   x={SERVER.x}
-                  y={SERVER.y + 48}
+                  y={SERVER.y + 56}
                   textAnchor="middle"
                   fill="#b8bb26"
-                  fontSize={12}
+                  fontSize={13}
                   fontWeight="700"
                 >
                   Server
                 </text>
                 <text
                   x={SERVER.x}
-                  y={SERVER.y + 63}
+                  y={SERVER.y + 72}
                   textAnchor="middle"
                   fill="#928374"
-                  fontSize={10}
+                  fontSize={11}
                 >
-                  www.schule.ch
+                  {IP_SERVER}
                 </text>
               </g>
 
-              {/* Pakete unterwegs */}
-              {moving.map((p) => {
-                if (p.local <= 0 || p.arrived) return null;
-                return (
-                  <g key={p.i} transform={`translate(${p.x},${p.y})`}>
-                    <rect
-                      x={-21}
-                      y={-13}
-                      width={42}
-                      height={26}
-                      rx={5}
-                      fill="#1d2021"
-                      stroke={ROUTE_COLORS[p.route]}
-                      strokeWidth={2}
-                    />
-                    <text
-                      y={4}
-                      textAnchor="middle"
-                      fill={ROUTE_COLORS[p.route]}
-                      fontSize={11}
-                      fontWeight="700"
-                    >
-                      #{p.i + 1}
-                    </text>
-                  </g>
-                );
-              })}
+              {!arrived && (
+                <g transform={`translate(${pktX},${pktY})`}>
+                  <rect
+                    x={-34}
+                    y={-17}
+                    width={68}
+                    height={34}
+                    rx={6}
+                    fill="#1d2021"
+                    stroke={routeColor}
+                    strokeWidth={2.5}
+                  />
+                  <text
+                    y={6}
+                    textAnchor="middle"
+                    fill={routeColor}
+                    fontSize={14}
+                    fontWeight="700"
+                  >
+                    📦 1/1
+                  </text>
+                </g>
+              )}
 
-              {/* Richtungshinweis */}
               <text
-                x={350}
-                y={262}
+                x={540}
+                y={294}
                 textAnchor="middle"
                 fill="#928374"
-                fontSize={11}
+                fontSize={13}
               >
                 {outbound
-                  ? "Anfrage: dein PC → Server"
-                  : "Antwort: Server → dein PC"}
+                  ? `Anfrage: dein Computer → ${router.label} → Server`
+                  : `Antwort: Server → ${router.label} → dein Computer`}
               </text>
             </svg>
 
-            {/* Ankunft */}
-            <div className={style.arrivalBox}>
-              <div className={style.arrivalCol}>
-                <div className={style.arrivalTitle}>
-                  Reihenfolge der Ankunft
-                </div>
-                <div className={style.chipRow}>
-                  {arrivalOrder.length === 0 ? (
-                    <span className={style.muted}>noch nichts da …</span>
-                  ) : (
-                    arrivalOrder.map((p) => (
-                      <span
-                        key={p.i}
-                        className={style.chip}
-                        style={{ "--pkt": ROUTE_COLORS[p.route] }}
-                      >
-                        #{p.i + 1}
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
-              <div className={style.arrivalCol}>
-                <div className={style.arrivalTitle}>
-                  Nach dem Sortieren (Sequenznummer)
-                </div>
-                <div className={style.chipRow}>
-                  {plan.map((p) => (
-                    <span
-                      key={p.i}
-                      className={`${style.chip} ${progress >= p.end ? style.chipOk : style.chipWait}`}
-                      style={{ "--pkt": ROUTE_COLORS[p.route] }}
-                    >
-                      #{p.i + 1}
-                    </span>
-                  ))}
-                </div>
+            <div className={style.travelFoot}>
+              <p className={style.muted}>
+                Das Paket wird von Router zu Router weitergereicht. Jeder Router
+                liest nur die Zieladresse und wählt eine Leitung in die richtige
+                Richtung. Welcher Weg das ist, entscheidet sich bei jedem Senden
+                neu — probieren Sie es aus.
+              </p>
+              <div className={style.travelBtns}>
+                <button type="button" className={style.btn} onClick={send}>
+                  ▶ Nochmal senden
+                </button>
               </div>
             </div>
-
-            <p className={style.muted}>
-              {multiRoute ? (
-                <>
-                  Mit mehreren Routen sind manche Wege schneller als andere. Die
-                  Pakete kommen <strong>durcheinander</strong> an — die
-                  Sequenznummern bringen sie wieder in die richtige Reihenfolge.
-                  Fällt ein Router aus, nehmen die Pakete einfach einen anderen
-                  Weg.
-                </>
-              ) : (
-                <>
-                  Mit nur einer Route ist alles einfach: Die Pakete kommen in
-                  derselben Reihenfolge an, in der sie losgeschickt wurden.
-                  Schalte oben auf <strong>mehrere Routen</strong> um — dann
-                  wird es spannend.
-                </>
-              )}
-            </p>
           </div>
         )}
 
+        {/* 7 ─ Server */}
         {step.id === "server" && (
-          <div className={style.twoCol}>
+          <div className={style.threeCol}>
             <div className={style.panel}>
-              <div className={style.panelTitle}>Was der Server tut</div>
-              <ol className={style.serverSteps}>
-                <li>Pakete nach Sequenznummer sortieren</li>
-                <li>Bits zurück in Text verwandeln</li>
+              <div className={style.panelTitle}>1. Paket auspacken</div>
+              <div className={style.byteBox}>
+                <ByteGrid text={REQUEST_TEXT} max={6} />
+              </div>
+              <div className={style.arrowDownBig}>↓ ASCII rückwärts</div>
+              <div className={style.bigCodeSmall}>{REQUEST_TEXT}</div>
+              <p className={style.muted}>
+                Der Server versteht: Die Seite <em>startseite</em> ist gefragt.
+              </p>
+            </div>
+            <div className={style.panel}>
+              <div className={style.panelTitle}>2. Seite als HTML</div>
+              <div className={style.bigCodeSmall}>{RESPONSE_TEXT}</div>
+              <ul className={style.explainList}>
                 <li>
-                  Anfrage lesen: <code>GET /index.html</code>
+                  Webseiten sind Text mit <strong>Markierungen</strong>.
                 </li>
-                <li>Datei suchen oder frisch erzeugen</li>
-                <li>Antwort als Text zusammenstellen</li>
-              </ol>
+                <li>
+                  <code>&lt;h1&gt;</code> heisst: «Das ist eine Überschrift.»
+                </li>
+                <li>
+                  <code>&lt;/h1&gt;</code> heisst: «Hier ist sie zu Ende.»
+                </li>
+              </ul>
             </div>
             <div className={style.panel}>
-              <div className={style.panelTitle}>Die erzeugte Antwort</div>
-              <pre className={style.code}>{RESPONSE_TEXT}</pre>
+              <div className={style.panelTitle}>3. Antwort verpacken</div>
+              <p className={style.muted}>
+                Dieser HTML-Text wird genau gleich behandelt: Zeichen →
+                ASCII-Nummer → 8 Bits → ein Paket.
+              </p>
+              <Packet
+                text={RESPONSE_TEXT}
+                from={`${IP_SERVER} (Server)`}
+                to={`${IP_CLIENT} (du)`}
+                color={ROUTE_COLORS[2]}
+                label="Antwort"
+                max={8}
+              />
             </div>
           </div>
         )}
 
-        {step.id === "response-bits" && (
-          <div className={style.bitsStage}>
-            <div className={style.charRow}>
-              {DEMO_HTML_CHARS.map((c) => (
-                <CharColumn key={c.id} ch={c.ch} />
-              ))}
-              <div className={style.charMore}>…</div>
-            </div>
-            <div className={style.packetRow}>
-              {chunkText(RESPONSE_TEXT, RESPONSE_PACKETS).map((part, i) => (
-                <PacketCard
-                  key={part.id}
-                  seq={part.seq}
-                  total={RESPONSE_PACKETS}
-                  from="93.184.216.34 (Server)"
-                  to="84.12.7.3 (du)"
-                  payload={part.text}
-                  color={ROUTE_COLORS[i % ROUTE_COLORS.length]}
-                />
-              ))}
-            </div>
-            <p className={style.muted}>
-              Die Antwort ist länger als die Anfrage — darum braucht es mehr
-              Pakete. Absender und Empfänger sind jetzt vertauscht.
-            </p>
-          </div>
-        )}
-
+        {/* 9 ─ Darstellen */}
         {step.id === "render" && (
           <div className={style.twoCol}>
             <div className={style.panel}>
               <div className={style.panelTitle}>Was angekommen ist</div>
-              <pre className={style.code}>{RESPONSE_HTML.join("\n")}</pre>
+              <div className={style.byteBox}>
+                <ByteGrid text={RESPONSE_TEXT} max={8} />
+              </div>
+              <div className={style.arrowDownBig}>↓ ASCII rückwärts</div>
+              <div className={style.bigCodeSmall}>{RESPONSE_TEXT}</div>
+              <p className={style.muted}>
+                Der Browser liest die Markierungen: <code>&lt;h1&gt;</code>{" "}
+                heisst Überschrift — also stellt er den Text gross und fett dar.
+              </p>
             </div>
             <div className={style.browser}>
               <div className={style.browserBar}>
@@ -729,20 +833,18 @@ export default function RequestJourney() {
                 <span className={style.urlBar}>{URL_TEXT}</span>
               </div>
               <div className={style.renderBody}>
-                <h1>Willkommen!</h1>
-                <p>Schön, dass du da bist.</p>
+                <h1>{PAGE_TITLE}</h1>
               </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Navigation */}
       <div className={style.nav}>
         <button
           type="button"
-          className={style.navBtn}
-          onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
+          className={style.btn}
+          onClick={() => go(-1)}
           disabled={stepIdx === 0}
         >
           ← zurück
@@ -752,13 +854,40 @@ export default function RequestJourney() {
         </span>
         <button
           type="button"
-          className={style.navBtn}
-          onClick={() => setStepIdx((i) => Math.min(STEPS.length - 1, i + 1))}
+          className={style.btn}
+          onClick={() => go(1)}
           disabled={stepIdx === STEPS.length - 1}
         >
           weiter →
         </button>
       </div>
+    </div>
+  );
+
+  const frame = (
+    <div
+      className={style.scaler}
+      style={{
+        width: CANVAS_W * scale,
+        height: CANVAS_H * scale,
+      }}
+    >
+      {canvas}
+    </div>
+  );
+
+  if (fullscreen) {
+    return createPortal(
+      <div className={style.overlay} ref={setHost}>
+        {frame}
+      </div>,
+      document.body,
+    );
+  }
+
+  return (
+    <div className={style.host} ref={setHost}>
+      {frame}
     </div>
   );
 }

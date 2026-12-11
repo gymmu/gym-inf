@@ -1,48 +1,123 @@
-.wrapper {
+/* ═══════════════════════════════════════════════════════════════
+   RequestJourney
+   Feste Bühne (1120 × 630), die als Ganzes skaliert wird.
+   Dadurch ist das Layout auf jedem Bildschirm identisch und
+   springt beim Wechsel der Schritte nicht.
+   ═══════════════════════════════════════════════════════════════ */
+
+.host {
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  font-size: 0.92rem;
+  justify-content: center;
 }
 
-/* ─── Leitfrage ──────────────────────────────────────────────── */
-.question {
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: var(--color-bg-dark);
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  justify-content: center;
+}
+
+.scaler {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  width: 1120px;
+  height: 630px;
+  box-sizing: border-box;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* ─── Kopfzeile ─────────────────────────────────────────────── */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.question {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  box-sizing: border-box;
   background: var(--color-bg-light);
   border: 1px solid var(--color-yellow);
-  border-radius: 10px;
-  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  padding: 0 14px;
 }
 
 .question p {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 16px;
   color: var(--color-fg);
 }
 
 .questionMark {
   flex: 0 0 auto;
-  width: 2rem;
-  height: 2rem;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--color-yellow);
   color: var(--color-bg-dark);
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: 17px;
   display: grid;
   place-items: center;
 }
 
-/* ─── Schrittleiste ──────────────────────────────────────────── */
+.fsBtn {
+  flex: 0 0 auto;
+  height: 100%;
+  background: var(--color-bg-light);
+  color: var(--color-blue);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.fsBtn:hover {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+  color: var(--color-bg-dark);
+}
+
+/* ─── Schrittleiste ─────────────────────────────────────────── */
 .stepBar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;
+  height: 34px;
+  flex: 0 0 auto;
 }
 
 .stepBar li {
@@ -50,14 +125,14 @@
 }
 
 .stepDot {
-  width: 2rem;
-  height: 2rem;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1px solid var(--color-bg-lighter);
   background: var(--color-bg-light);
   color: var(--color-gray);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s;
@@ -79,93 +154,188 @@
   color: var(--color-bg-dark);
 }
 
+/* ─── Schrittkopf ───────────────────────────────────────────── */
+.stepHead {
+  height: 52px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.stepHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.layerChips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.layerChipsLabel {
+  color: var(--color-gray);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.layerChip {
+  border: 1px solid var(--c, var(--color-gray));
+  color: var(--c, var(--color-gray));
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .stepHead h4 {
-  margin: 0 0 0.2rem;
+  margin: 0 0 2px;
   color: var(--color-yellow);
-  font-size: 1.05rem;
+  font-size: 19px;
+  line-height: 1.2;
 }
 
 .stepHead p {
   margin: 0;
   color: var(--color-gray);
-  font-size: 0.9rem;
+  font-size: 14px;
+  line-height: 1.35;
 }
 
-/* ─── Bühne ──────────────────────────────────────────────────── */
+/* ─── Bühne ─────────────────────────────────────────────────── */
 .stage {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
   background: var(--color-bg-dark);
   border: 1px solid var(--color-bg-lighter);
   border-radius: 10px;
-  padding: 1rem;
-  min-height: 330px;
+  padding: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  height: 100%;
+  align-items: start;
+}
+
+.threeCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 12px;
+  height: 100%;
+  align-items: start;
 }
 
 .muted {
   margin: 0;
   color: var(--color-gray);
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.twoCol {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 0.8rem;
-  align-items: start;
+.sectionLabel {
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
+.sectionLabel code {
+  color: var(--color-aqua);
+  text-transform: none;
+  font-size: 12px;
+}
+
+/* ─── Panels ────────────────────────────────────────────────── */
 .panel {
   background: var(--color-bg-light);
   border: 1px solid var(--color-bg-lighter);
   border-radius: 8px;
-  padding: 0.7rem 0.85rem;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .panelTitle {
   color: var(--color-blue);
-  font-size: 0.78rem;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 0.5rem;
 }
 
-.code {
+.explainList {
   margin: 0;
-  font-family: monospace;
-  font-size: 0.82rem;
-  line-height: 1.55;
+  padding-left: 18px;
   color: var(--color-fg);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.explainList li {
+  margin: 0 0 3px;
+}
+
+.explainList code,
+.muted code {
+  color: var(--color-aqua);
+  font-size: 13px;
+}
+
+.bigCode {
+  font-family: monospace;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-aqua);
+  background: var(--color-bg-dark);
+  border: 1px dashed var(--color-aqua);
+  border-radius: 8px;
+  padding: 14px 12px;
+  text-align: center;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.explainList {
-  margin: 0 0 0.5rem;
-  padding-left: 1.1rem;
-  color: var(--color-fg);
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-.explainList code,
-.serverSteps code {
+.bigCodeSmall {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--color-aqua);
-  font-size: 0.82rem;
+  background: var(--color-bg-dark);
+  border: 1px dashed var(--color-aqua);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
-.serverSteps {
-  margin: 0;
-  padding-left: 1.2rem;
-  color: var(--color-fg);
-  font-size: 0.88rem;
-  line-height: 1.75;
+.arrowDownBig {
+  color: var(--color-gray);
+  font-size: 12px;
+  text-align: center;
 }
 
-/* ─── Browser ────────────────────────────────────────────────── */
+/* ─── Browser ───────────────────────────────────────────────── */
 .browser {
   border: 1px solid var(--color-bg-lighter);
   border-radius: 8px;
@@ -176,19 +346,19 @@
 .browserBar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 10px;
   background: var(--color-bg-lighter);
-  padding: 0.45rem 0.7rem;
+  padding: 7px 10px;
 }
 
 .dots {
   display: flex;
-  gap: 0.25rem;
+  gap: 4px;
 }
 
 .dots i {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--color-gray);
   display: block;
@@ -198,9 +368,9 @@
   flex: 1;
   background: var(--color-bg-dark);
   border-radius: 999px;
-  padding: 0.2rem 0.7rem;
+  padding: 3px 12px;
   font-family: monospace;
-  font-size: 0.78rem;
+  font-size: 13px;
   color: var(--color-aqua);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -208,15 +378,13 @@
 }
 
 .browserBody {
-  padding: 0.9rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  padding: 26px 18px;
+  min-height: 120px;
 }
 
 .clickLine {
   margin: 0;
-  font-size: 1rem;
+  font-size: 18px;
   color: var(--color-fg);
 }
 
@@ -241,54 +409,82 @@
 }
 
 .renderBody {
-  padding: 1rem 1.2rem;
+  padding: 28px 24px;
   background: var(--color-white);
   color: #111;
-  min-height: 120px;
+  height: 200px;
+  box-sizing: border-box;
 }
 
 .renderBody h1 {
-  margin: 0 0 0.4rem;
-  font-size: 1.4rem;
+  margin: 0;
+  font-size: 30px;
   color: #111;
 }
 
-.renderBody p {
-  margin: 0;
-  color: #333;
+/* ─── ASCII-Tabelle ─────────────────────────────────────────── */
+.asciiTable {
+  display: grid;
+  grid-template-columns: repeat(19, 1fr);
+  gap: 3px;
 }
 
-/* ─── Bits ───────────────────────────────────────────────────── */
-.bitsStage {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.charRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  align-items: flex-end;
-}
-
-.charCol {
+.asciiCell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
+  justify-content: center;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  color: var(--color-gray);
+}
+
+.asciiChar {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.asciiCode {
+  font-size: 9px;
+  line-height: 1.1;
+  opacity: 0.75;
+}
+
+.asciiCellOn {
+  background: var(--color-bg-lighter);
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+}
+
+/* ─── Kodierung ─────────────────────────────────────────────── */
+.encodeStrip {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.encodeCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
 .charBox {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   background: var(--color-bg-light);
   border: 2px solid var(--color-blue);
-  border-radius: 6px;
+  border-radius: 5px;
   color: var(--color-yellow);
-  font-size: 1.15rem;
+  font-family: monospace;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -300,38 +496,46 @@
 
 .arrowDown {
   color: var(--color-gray);
-  font-size: 0.75rem;
+  font-size: 10px;
   line-height: 1;
 }
 
 .asciiBox {
-  min-width: 2.4rem;
-  padding: 0.1rem 0.3rem;
+  min-width: 32px;
+  box-sizing: border-box;
+  padding: 1px 4px;
   text-align: center;
   background: var(--color-bg-lighter);
   border: 2px solid var(--color-orange);
   border-radius: 5px;
   color: var(--color-orange);
-  font-size: 0.82rem;
+  font-family: monospace;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .bitRow {
   display: flex;
+  flex-direction: column;
   gap: 2px;
 }
 
 .bit {
-  width: 0.92rem;
-  height: 1.15rem;
+  width: 32px;
+  height: 13px;
   display: grid;
   place-items: center;
   border-radius: 2px;
   background: var(--color-bg-lighter);
   border: 1px solid var(--color-bg-light);
   color: var(--color-gray);
-  font-size: 0.6rem;
+  font-family: monospace;
+  font-size: 10px;
   font-weight: 700;
+}
+
+.bitGap {
+  margin-bottom: 5px;
 }
 
 .bitOn {
@@ -340,31 +544,70 @@
   color: var(--color-bg-dark);
 }
 
-.charMore {
-  color: var(--color-gray);
-  font-size: 1.4rem;
-  padding-bottom: 0.4rem;
-}
-
 .countBox {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 3px;
   background: var(--color-bg-light);
   border: 1px solid var(--color-bg-lighter);
   border-radius: 8px;
-  padding: 0.6rem 0.9rem;
+  padding: 8px 12px;
   color: var(--color-fg);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
-/* ─── Pakete ─────────────────────────────────────────────────── */
-.packetRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.7rem;
+/* ─── Byte-Blöcke ───────────────────────────────────────────── */
+.byteGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: stretch;
 }
 
+.byte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.byteChar {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-yellow);
+  line-height: 1.1;
+}
+
+.byteBits {
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--color-green);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.byteMore {
+  align-self: center;
+  color: var(--color-gray);
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.byteBox {
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px;
+  overflow: hidden;
+}
+
+/* ─── Paket ─────────────────────────────────────────────────── */
 .packet {
   border: 2px solid var(--pkt, var(--color-blue));
   border-radius: 8px;
@@ -377,157 +620,112 @@
 .packetHead {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 8px;
   background: var(--pkt, var(--color-blue));
   color: var(--color-bg-dark);
-  padding: 0.25rem 0.55rem;
-  font-size: 0.74rem;
+  padding: 5px 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .packetMeta {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.35rem 0.55rem;
+  gap: 2px;
+  padding: 7px 10px;
   border-bottom: 1px dashed var(--color-bg-lighter);
+  color: var(--color-fg);
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.packetMeta b {
   color: var(--color-gray);
-  font-size: 0.7rem;
-  font-family: monospace;
-}
-
-.packetBody {
-  margin: 0;
-  padding: 0.45rem 0.55rem;
-  font-family: monospace;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--color-fg);
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-/* ─── Reise ──────────────────────────────────────────────────── */
-.travel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.travelControls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.routeSwitch {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.toggleBtn,
-.playBtn,
-.navBtn {
-  background: var(--color-bg-light);
-  color: var(--color-fg);
-  border: 1px solid var(--color-bg-lighter);
-  border-radius: 6px;
-  padding: 0.33rem 0.8rem;
-  font-family: inherit;
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.toggleBtn:hover,
-.playBtn:hover,
-.navBtn:hover:not(:disabled) {
-  border-color: var(--color-yellow);
-  color: var(--color-yellow);
-}
-
-.toggleActive {
-  background: var(--color-yellow);
-  border-color: var(--color-yellow);
-  color: var(--color-bg-dark);
   font-weight: 700;
 }
 
-.toggleActive:hover {
-  color: var(--color-bg-dark);
+.packetBody {
+  padding: 8px 10px;
+  max-height: 150px;
+  overflow: hidden;
+}
+
+.packetFoot {
+  padding: 5px 10px;
+  border-top: 1px dashed var(--color-bg-lighter);
+  color: var(--color-gray);
+  font-size: 12px;
+}
+
+.packetFoot code {
+  color: var(--color-aqua);
+  font-size: 12px;
+}
+
+/* ─── Reise ─────────────────────────────────────────────────── */
+.travel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
 }
 
 .map {
   width: 100%;
-  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
   background: var(--color-bg);
   border: 1px solid var(--color-bg-lighter);
   border-radius: 8px;
 }
 
-.arrivalBox {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.7rem;
+.travelFoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
 }
 
-.arrivalCol {
+.travelBtns {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* ─── Buttons & Navigation ──────────────────────────────────── */
+.btn {
   background: var(--color-bg-light);
+  color: var(--color-fg);
   border: 1px solid var(--color-bg-lighter);
-  border-radius: 8px;
-  padding: 0.55rem 0.8rem;
-}
-
-.arrivalTitle {
-  color: var(--color-gray);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.4rem;
-}
-
-.chipRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  min-height: 1.8rem;
-  align-items: center;
-}
-
-.chip {
-  border: 2px solid var(--pkt, var(--color-blue));
-  color: var(--pkt, var(--color-blue));
   border-radius: 6px;
-  padding: 0.12rem 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
 }
 
-.chipWait {
-  opacity: 0.25;
-}
-
-.chipOk {
-  opacity: 1;
-}
-
-/* ─── Navigation ─────────────────────────────────────────────── */
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.nav .navBtn:disabled {
+.btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
+.btn:hover:not(:disabled) {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
 .navCount {
   color: var(--color-gray);
-  font-size: 0.82rem;
+  font-size: 14px;
 }

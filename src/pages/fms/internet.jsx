@@ -11,6 +11,7 @@ import {
 import Figure from "@components/Figure.jsx";
 import NatDiagram from "@components/gym/NatDiagram/NatDiagram";
 import NetworkDiagram from "@components/gym/NetworkDiagram/NetworkDiagram";
+import OsiLayers from "@components/gym/OsiLayers/OsiLayers";
 import PacketAnimation from "@components/gym/PacketAnimation/PacketAnimation";
 import RequestJourney from "@components/gym/RequestJourney/RequestJourney";
 import LearningGoals from "@components/LearningGoals.jsx";
@@ -31,7 +32,8 @@ export default function FmsInternet() {
         topics={[
           "Klick auf einen Link",
           "Anfrage & Antwort",
-          "Text → Bits",
+          "ASCII → Bits",
+          "Schichtenmodell",
           "Pakete",
           "Routen",
           "Server",
@@ -45,11 +47,24 @@ export default function FmsInternet() {
             Links im Hintergrund passiert.
           </li>
           <li>
-            Sie können erklären, wie aus Text Bits werden und warum diese in
-            Pakete zerlegt werden.
+            Sie können erklären, wie aus Text über die ASCII-Tabelle Bits werden
+            und warum diese in Pakete verpackt werden.
           </li>
           <li>
             Sie wissen, was ein Server tut, wenn eine Anfrage bei ihm eintrifft.
+          </li>
+          <li>
+            Sie können erklären, warum die Netzwerkarbeit in Schichten
+            aufgeteilt ist, und die vier Schichten benennen: Anwendung,
+            Transport, Internet, Netzzugang.
+          </li>
+          <li>
+            Sie können zu jedem Schritt eines Seitenaufrufs sagen, auf welcher
+            Schicht er stattfindet.
+          </li>
+          <li>
+            Sie können beschreiben, was beim Senden auf jeder Schicht dazukommt
+            und beim Empfangen wieder wegfällt.
           </li>
           <li>Sie wissen, wie das Internet grundsätzlich aufgebaut ist.</li>
           <li>Sie können erklären, welche Aufgabe ein Router hat.</li>
@@ -76,43 +91,122 @@ export default function FmsInternet() {
           </p>
           <p>
             Die ganze Lektion beantwortet diese eine Frage. Klicken Sie sich
-            durch die neun Schritte: vom Klick über den Anfragetext, die Bits
-            und die Pakete bis zur fertig dargestellten Seite.
+            durch die neun Schritte: vom Klick über die Anfrage, die
+            ASCII-Tabelle und das Paket bis zur fertig dargestellten Seite.
+          </p>
+          <p>
+            Damit es übersichtlich bleibt, benutzen wir eine stark vereinfachte
+            Anfrage: <code>HOLE startseite</code>. Zurück kommt die Seite als
+            ganz einfaches HTML. Echte Browser machen genau dasselbe — nur mit
+            mehr Zeilen und mehr Details. Diese fügen wir Schritt für Schritt
+            hinzu.
           </p>
           <Visual
             caption="Ein Klick, neun Schritte"
-            note="Zuerst reist alles über eine einzige Route. Ab Schritt 5 können Sie auf mehrere Routen umschalten — dann kommen die Pakete durcheinander an."
+            note="Mit der Schaltfläche «Vollbild» läuft die Grafik bildschirmfüllend; mit den Pfeiltasten wechseln Sie dort die Schritte."
             wide
           >
             <RequestJourney />
           </Visual>
           <Cards min={15}>
             <Card title="Hinweg">
-              Anfragetext → ASCII-Nummern → Bits → Pakete → über Router zum
+              Anfragetext → ASCII-Nummern → Bits → ein Paket → über Router zum
               Server.
             </Card>
             <Card title="Beim Server">
-              Pakete sortieren, Anfrage lesen, HTML-Datei suchen oder erzeugen.
+              Paket öffnen, Bits zu Text, Anfrage lesen, HTML zurückschicken.
             </Card>
             <Card title="Rückweg">
-              HTML → Bits → Pakete → über Router zurück zu Ihrem Gerät.
+              HTML → Bits → ein Paket → über einen Router zurück zu Ihrem Gerät.
             </Card>
             <Card title="Im Browser">
-              Pakete sortieren, Bits zu Text, Text als Seite darstellen.
+              Paket öffnen, Bits zu Text, HTML als Seite darstellen.
             </Card>
           </Cards>
           <Takeaway>
             Jeder Klick ist eine <strong>Anfrage</strong> und eine{" "}
-            <strong>Antwort</strong>. Beide reisen als Bits in nummerierten
-            Paketen — der Rest der Lektion erklärt, wer diese Pakete
-            weiterreicht.
+            <strong>Antwort</strong>. Beide reisen als Bits in Paketen — der
+            Rest der Lektion erklärt, wer diese Pakete weiterreicht.
+          </Takeaway>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Wer macht welche Arbeit? Das Schichtenmodell"
+          lead="Vier Schichten, vier Aufgaben — und jede weiss nur, was sie selbst zu tun hat."
+          band
+        >
+          <p>
+            In der Reise oben ist sehr Verschiedenes passiert: Text wurde zu
+            Zahlen, Zahlen zu Bits, die Bits bekamen ein Adressetikett, und ein
+            Router hat das Ganze weitergereicht. Auffällig ist: Das sind völlig
+            unterschiedliche Arten von Arbeit. Den Satz{" "}
+            <code>HOLE startseite</code> versteht nur das Programm, das ihn
+            geschrieben hat. Die Adresse <code>93.184.216.34</code> interessiert
+            nur den Router. Und ob die Bits durch ein Kupferkabel oder per Funk
+            gehen, ist beiden egal.
+          </p>
+          <p>
+            Genau deshalb hat man die Arbeit in <strong>Schichten</strong>{" "}
+            aufgeteilt. Wir benutzen vier davon:{" "}
+            <strong>Anwendungsschicht</strong>,{" "}
+            <strong>Transportschicht</strong>, <strong>Internetschicht</strong>{" "}
+            und <strong>Netzzugangsschicht</strong>. Jede erledigt genau eine
+            Aufgabe und redet nur mit der Schicht direkt darüber und direkt
+            darunter. Das hat einen sehr praktischen Vorteil: Man kann von Kabel
+            auf WLAN wechseln, ohne dass der Browser etwas davon merkt.
+          </p>
+          <p>
+            Beim Senden wandert unsere Nachricht von oben nach unten durch die
+            Schichten, und jede Schicht klebt ihr eigenes Etikett aussen an.
+            Beim Empfänger läuft es rückwärts: Jede Schicht nimmt ihr Etikett
+            wieder weg und gibt den Rest nach oben. Die Grafik geht denselben
+            Seitenaufruf wie vorhin noch einmal durch — und zeigt bei jedem
+            Schritt, auf welcher Schicht wir gerade sind.
+          </p>
+          <Visual
+            caption="Derselbe Seitenaufruf — Schicht für Schicht"
+            note="Klicken Sie sich durch die Schritte: links die aktuelle Schicht, rechts ihre Aufgabe und das, was dadurch zum Paket dazukommt."
+            wide
+          >
+            <OsiLayers />
+          </Visual>
+          <Cards min={15}>
+            <Card title="Anwendungsschicht">
+              Was gesagt wird: <code>HOLE startseite</code>, die Zeichen über
+              ASCII als Zahlen. Hier arbeiten HTTP, HTTPS, DNS und E-Mail.
+            </Card>
+            <Card title="Transportschicht">
+              In welche Stücke: aufteilen, nummerieren, Fehlendes nachfordern.
+              Hier arbeiten TCP und UDP.
+            </Card>
+            <Card title="Internetschicht">
+              Wohin: Absender- und Empfänger-IP-Adresse, Weg durchs Netz. Hier
+              arbeiten die Router.
+            </Card>
+            <Card title="Netzzugangsschicht">
+              Wie physisch: Rahmen fürs lokale Netz, dann Bits — Ethernet, WLAN,
+              Glasfaser.
+            </Card>
+          </Cards>
+          <p>
+            Dieses vereinfachte Modell genügt, um jeden Schritt eines
+            Seitenaufrufs einzuordnen. Das ausführliche Referenzmodell, das{" "}
+            <Term def="Open Systems Interconnection — ein Referenzmodell für Netzwerke mit sieben Schichten">
+              OSI-Modell
+            </Term>
+            , teilt dieselbe Arbeit in sieben Schichten auf. Die Idee dahinter
+            ist genau dieselbe.
+          </p>
+          <Takeaway>
+            Jede Schicht kümmert sich nur um ihre eigene Aufgabe und redet nur
+            mit der Schicht direkt darüber und darunter. Beim Senden kommt auf
+            jeder Schicht ein Etikett dazu, beim Empfangen fällt es wieder weg.
           </Takeaway>
         </ChapterSection>
 
         <ChapterSection
           title="Was ist das Internet?"
           lead="Ein Netzwerk aus vielen einzelnen Netzwerken — ohne Zentrale."
-          band
         >
           <p>
             Das Grundprinzip ist einfach: Ein Computer sendet ein Signal über
@@ -140,7 +234,8 @@ export default function FmsInternet() {
 
         <ChapterSection
           title="Router"
-          lead="Ein Router nimmt Daten entgegen und schickt sie einen Schritt weiter in Richtung Ziel."
+          lead="Ein Router nimmt Daten entgegen und schickt sie einen Schritt weiter in Richtung Ziel — das ist die Arbeit von Schicht 3."
+          band
         >
           <p>
             Dank der Router ist theoretisch jeder Computer im Internet
@@ -161,7 +256,6 @@ export default function FmsInternet() {
         <ChapterSection
           title="Internet Service Provider"
           lead="Der ISP verbindet Ihr Zuhause mit dem Rest des Internets — und sieht dabei alles, was nicht verschlüsselt ist."
-          band
         >
           <p>
             Jeder Haushalt hat ein <strong>Modem</strong>, das gleichzeitig ein
@@ -188,7 +282,8 @@ export default function FmsInternet() {
 
         <ChapterSection
           title="Wie werden Daten übertragen?"
-          lead="Nicht am Stück, sondern in vielen kleinen Paketen mit eigener Adresse."
+          lead="Nicht am Stück, sondern in vielen kleinen Paketen mit eigener Adresse — die Arbeit der Schichten 4 und 3."
+          band
         >
           <p>
             Stellen Sie sich vor, Sie verschicken ein Buch per Post, dürfen aber
@@ -225,7 +320,6 @@ export default function FmsInternet() {
         <ChapterSection
           title="Zusammenfassung"
           lead="Das Wichtigste aus dieser Lektion."
-          band
         >
           <ul>
             <li>
@@ -233,12 +327,20 @@ export default function FmsInternet() {
               Computer; die Seite kommt als Antwort zurück.
             </li>
             <li>
-              Text wird zu ASCII-Nummern, diese zu Bits, die Bits werden in
-              nummerierte Pakete verpackt.
+              Jedes Zeichen bekommt über die ASCII-Tabelle eine Nummer, jede
+              Nummer wird zu 8 Bits, die Bits werden in ein Paket verpackt.
             </li>
             <li>
-              Der Server sortiert die Pakete, liest die Anfrage, erzeugt die
-              HTML-Datei und schickt sie auf demselben Weg zurück.
+              Der Server öffnet das Paket, liest die Anfrage und schickt die
+              Seite als HTML zurück.
+            </li>
+            <li>
+              Die Arbeit ist in vier Schichten aufgeteilt: Anwendung, Transport,
+              Internet, Netzzugang.
+            </li>
+            <li>
+              Beim Senden klebt jede Schicht ihr Etikett an, beim Empfangen
+              nimmt dieselbe Schicht es wieder weg.
             </li>
             <li>
               Das Internet ist ein Netz aus vielen Netzen, verbunden durch

@@ -1,0 +1,684 @@
+/* ═══════════════════════════════════════════════════════════════
+   OsiLayers
+   Feste Bühne (1120 × 630), die als Ganzes skaliert wird —
+   gleiche Bauweise wie RequestJourney, damit beide Elemente der
+   Lektion identisch wirken und videotauglich sind.
+   ═══════════════════════════════════════════════════════════════ */
+
+.host {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: var(--color-bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scaler {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  width: 1120px;
+  height: 630px;
+  box-sizing: border-box;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* ─── Kopfzeile ─────────────────────────────────────────────── */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.question {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-yellow);
+  border-radius: 8px;
+  padding: 0 14px;
+}
+
+.question p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-fg);
+}
+
+.questionMark {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  color: var(--color-bg-dark);
+  font-weight: 700;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+}
+
+.fsBtn {
+  flex: 0 0 auto;
+  height: 100%;
+  background: var(--color-bg-light);
+  color: var(--color-blue);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.fsBtn:hover {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+  color: var(--color-bg-dark);
+}
+
+/* ─── Schrittleiste ─────────────────────────────────────────── */
+.stepBar {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.stepBar li {
+  margin: 0;
+}
+
+.stepDot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--color-bg-lighter);
+  background: var(--color-bg-light);
+  color: var(--color-gray);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.stepDot:hover {
+  border-color: var(--color-yellow);
+  color: var(--color-fg);
+}
+
+.stepDotDone {
+  color: var(--color-green);
+  border-color: var(--color-green);
+}
+
+.stepDotActive {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg-dark);
+}
+
+/* ─── Schrittkopf ───────────────────────────────────────────── */
+.stepHead {
+  height: 52px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.stepHead h4 {
+  margin: 0 0 2px;
+  color: var(--color-yellow);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.stepHead p {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* ─── Bühne ─────────────────────────────────────────────────── */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 10px;
+  padding: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.introGrid,
+.workGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.introSide,
+.workSide {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* ─── Schichtsäule ──────────────────────────────────────────── */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.stackHead {
+  color: var(--color-blue);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  text-align: left;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-left: 4px solid var(--c, var(--color-gray));
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  color: var(--color-fg);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: all 0.15s;
+}
+
+.layer:hover {
+  opacity: 0.9;
+}
+
+.layerDone {
+  opacity: 0.8;
+}
+
+.layerActive {
+  opacity: 1;
+  background: var(--color-bg-lighter);
+  border-color: var(--c, var(--color-yellow));
+  border-left-color: var(--c, var(--color-yellow));
+  box-shadow: 0 0 0 1px var(--c, var(--color-yellow));
+}
+
+.layerBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.layerName {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-fg);
+  line-height: 1.2;
+}
+
+.layerQuestion {
+  font-size: 12px;
+  color: var(--color-gray);
+  line-height: 1.25;
+}
+
+.layerArrow {
+  margin-left: auto;
+  color: var(--c, var(--color-yellow));
+  font-size: 12px;
+}
+
+.stackFoot {
+  color: var(--color-gray);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+/* ─── Antwort (Hin- und Rückweg nebeneinander) ──────────── */
+.backGrid {
+  display: grid;
+  grid-template-columns: 1fr 70px 1fr 1.1fr;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.backCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.backCell {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-left: 4px solid var(--c, var(--color-gray));
+  border-radius: 5px;
+  padding: 4px 10px;
+  min-width: 0;
+}
+
+.backCell b {
+  font-size: 13px;
+  color: var(--color-fg);
+}
+
+.backCell span {
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--color-gray);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backCellOff {
+  opacity: 0.7;
+}
+
+.backArrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--color-gray);
+  font-size: 20px;
+}
+
+.backArrow em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--color-aqua);
+}
+
+.backArrowLine {
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-aqua) 0 8px,
+    transparent 8px 14px
+  );
+}
+
+/* ─── Panels ────────────────────────────────────────────────── */
+.panel {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.panelTitle {
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.en {
+  color: var(--color-gray);
+  font-weight: 400;
+  text-transform: none;
+}
+
+.taskText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-fg);
+}
+
+.explainList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-fg);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.explainList li {
+  margin: 0 0 3px;
+}
+
+.explainList code {
+  color: var(--color-aqua);
+  font-size: 13px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.analogy {
+  background: var(--color-bg-dark);
+  border: 1px dashed var(--c, var(--color-yellow));
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  color: var(--color-fg);
+}
+
+.analogy span {
+  color: var(--c, var(--color-yellow));
+  font-weight: 700;
+  margin-right: 6px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: monospace;
+  font-size: 12px;
+  color: var(--color-aqua);
+}
+
+/* ─── Paketaufbau ───────────────────────────────────────────── */
+.packetBuild {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--c, var(--color-gray));
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-family: monospace;
+  font-size: 12.5px;
+  color: var(--color-fg);
+  opacity: 0.75;
+}
+
+.blockNew {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--c, var(--color-yellow));
+}
+
+.blockGone {
+  text-decoration: line-through;
+  opacity: 0.45;
+}
+
+.block_data {
+  background: var(--color-bg-lighter);
+}
+
+.block_bits {
+  letter-spacing: 1px;
+}
+
+.blockLayer {
+  flex: 0 0 auto;
+  width: 76px;
+  color: var(--c, var(--color-gray));
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.blockText {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blockFlag {
+  flex: 0 0 auto;
+  color: var(--color-bg-dark);
+  background: var(--c, var(--color-yellow));
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* ─── Übertragung ───────────────────────────────────────────── */
+.wireGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.wireRow {
+  display: grid;
+  grid-template-columns: 170px 1fr 170px;
+  align-items: center;
+  gap: 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 16px 14px;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.nodeIcon {
+  font-size: 30px;
+}
+
+.nodeLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+
+.nodeSub {
+  font-size: 11.5px;
+  color: var(--color-gray);
+}
+
+.wire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.wireBits {
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--color-green);
+  letter-spacing: 1px;
+}
+
+.wireLine {
+  width: 100%;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-green) 0 10px,
+    transparent 10px 18px
+  );
+}
+
+.routerBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-orange);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--color-fg);
+}
+
+.routerBox em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--color-orange);
+}
+
+/* ─── Resultat beim Empfänger ───────────────────────────────── */
+.resultBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-green);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.resultLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-green);
+}
+
+.resultCode {
+  font-family: monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-aqua);
+}
+
+/* ─── Buttons & Navigation ──────────────────────────────────── */
+.btn {
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.navCount {
+  color: var(--color-gray);
+  font-size: 14px;
+}
