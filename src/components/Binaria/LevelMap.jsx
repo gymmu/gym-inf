@@ -1,10 +1,11 @@
 import Biit from "@components/gym/Biit/Biit";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { binariaYears } from "@/data/binaria";
 import style from "./Map.module.css";
 import { blobPath, serpentineLayout, smoothPath } from "./mapUtils";
 import { CHAPTER_STATE_LABEL, useBinariaProgress } from "./useBinariaProgress";
-import { useBinariaUnlock } from "./useBinariaUnlock";
+import { MAX_STARS, starString, useBinariaStars } from "./useBinariaStars";
 
 const LEVEL_MAP_WIDTH = 1000;
 const LEVEL_MAP_HEIGHT = 520;
@@ -34,7 +35,8 @@ function getNextChapter(level, getChapterState) {
 export default function LevelMap({ world }) {
   const { getLevelState, getChapterState, getWorldState } =
     useBinariaProgress();
-  const { isLevelUnlocked, isLevelPassed, getOpenLevelId } = useBinariaUnlock();
+  const { getLevelStars, isLevelDone, getWorldStars, getOpenLevelId } =
+    useBinariaStars();
   const [selectedId, setSelectedId] = useState(null);
 
   const positions = useMemo(
@@ -53,6 +55,11 @@ export default function LevelMap({ world }) {
     [positions],
   );
 
+  const yearLabel = useMemo(
+    () => binariaYears.find((y) => y.id === world.year)?.label || "",
+    [world.year],
+  );
+
   const terrain = useMemo(
     () =>
       positions.map((p, i) =>
@@ -62,6 +69,7 @@ export default function LevelMap({ world }) {
   );
 
   const worldState = getWorldState(world);
+  const worldStars = getWorldStars(world);
   // Level, in dem Biit ohne eigene Auswahl steht: das erste offene Level.
   const openLevelId = getOpenLevelId(world);
   const selected =
@@ -69,9 +77,7 @@ export default function LevelMap({ world }) {
     world.levels.find((l) => l.id === openLevelId);
   // Biit reist immer zum ausgewählten Level.
   const biitLevelId = selected?.id;
-  const selectedUnlocked = selected
-    ? isLevelUnlocked(world.id, selected.id)
-    : false;
+  const selectedStars = selected ? getLevelStars(world.id, selected.id) : 0;
 
   return (
     <div className={style.mapWrapper}>
@@ -85,7 +91,10 @@ export default function LevelMap({ world }) {
         <h2 className={style.worldTitle}>
           <span aria-hidden="true">{world.icon}</span> {world.name}
         </h2>
-        <p className={style.worldSubtitle}>{world.subtitle}</p>
+        <p className={style.worldSubtitle}>
+          {world.subtitle}
+          {yearLabel ? ` · ${yearLabel}` : ""}
+        </p>
         <p className={style.worldDescription}>{world.description}</p>
         <div className={style.worldStats}>
           <span className={style.progressBar}>
@@ -99,7 +108,7 @@ export default function LevelMap({ world }) {
           </span>
           <span className={style.nodeMeta}>
             {worldState.done}/{worldState.chapters} Kapitel verstanden ·{" "}
-            {worldState.percent}%
+            {worldState.percent}% · ⭐ {worldStars.earned}/{worldStars.max}
           </span>
         </div>
       </div>
@@ -147,8 +156,8 @@ export default function LevelMap({ world }) {
           const isCurrent = level.id === openLevelId;
           const isSelected = selected?.id === level.id;
           const hasBiit = level.id === biitLevelId;
-          const unlocked = isLevelUnlocked(world.id, level.id);
-          const passed = isLevelPassed(world.id, level.id);
+          const stars = getLevelStars(world.id, level.id);
+          const done = stars > 0;
           const nextChapter = getNextChapter(level, getChapterState);
           return (
             <div
@@ -163,8 +172,8 @@ export default function LevelMap({ world }) {
               <button
                 type="button"
                 onClick={() => setSelectedId(level.id)}
-                className={`${style.node} ${style.levelNode} ${isCurrent ? style.current : ""} ${isSelected ? style.selected : ""} ${unlocked ? "" : style.locked}`}
-                aria-label={`Level ${index + 1}: ${level.name}${unlocked ? "" : " (noch gesperrt)"}`}
+                className={`${style.node} ${style.levelNode} ${isCurrent ? style.current : ""} ${isSelected ? style.selected : ""}`}
+                aria-label={`Level ${index + 1}: ${level.name}${done ? ` — ${stars} von ${MAX_STARS} Sternen` : ""}`}
               >
                 {hasBiit && (
                   <span className={style.biitMarker}>
@@ -173,9 +182,9 @@ export default function LevelMap({ world }) {
                 )}
                 <span
                   className={`${style.nodeIcon} ${level.type ? style[level.type] || "" : ""}`}
-                  data-status={unlocked ? state.status : "locked"}
+                  data-status={done ? "done" : state.status}
                 >
-                  {!unlocked ? "🔒" : passed ? "⭐" : level.icon}
+                  {level.icon}
                 </span>
                 <span className={style.levelLabel}>
                   <span className={style.levelNumber}>
@@ -183,24 +192,20 @@ export default function LevelMap({ world }) {
                     {level.type ? ` · ${TYPE_LABEL[level.type]}` : ""}
                   </span>
                   <strong>{level.name}</strong>
+                  <span className={style.stars} data-done={done}>
+                    {starString(stars)}
+                  </span>
                 </span>
               </button>
-              {isSelected &&
-                (unlocked ? (
-                  nextChapter && (
-                    <Link
-                      to={nextChapter.path}
-                      className={style.playButton}
-                      title={nextChapter.title}
-                    >
-                      ▶ spielen
-                    </Link>
-                  )
-                ) : (
-                  <span className={`${style.playButton} ${style.playLocked}`}>
-                    🔒 gesperrt
-                  </span>
-                ))}
+              {isSelected && nextChapter && (
+                <Link
+                  to={nextChapter.path}
+                  className={style.playButton}
+                  title={nextChapter.title}
+                >
+                  ▶ spielen
+                </Link>
+              )}
             </div>
           );
         })}
@@ -217,46 +222,41 @@ export default function LevelMap({ world }) {
               <span className={style.badge}>{TYPE_LABEL[selected.type]}</span>
             )}
           </h3>
-          {selectedUnlocked ? (
-            <>
-              <ul className={style.chapterList}>
-                {selected.chapters.map((chapter) => {
-                  const chapterState = getChapterState(chapter);
-                  return (
-                    <li key={chapter.path}>
-                      <Link to={chapter.path} className={style.chapterLink}>
-                        <span
-                          className={style.chapterState}
-                          data-state={chapterState}
-                          title={CHAPTER_STATE_LABEL[chapterState]}
-                        >
-                          {STATE_ICON[chapterState]}
-                        </span>
-                        <span>{chapter.title}</span>
-                        <span className={style.chapterGo}>spielen →</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className={style.quizHint}>
-                {isLevelPassed(world.id, selected.id)
-                  ? "✅ Level-Quiz bestanden — das nächste Level ist offen."
-                  : "Am Ende des Levels wartet ein kurzes Quiz. Bestehst du es, öffnet sich das nächste Level."}
-              </p>
-              <Link
-                to={`/fms/binaria/${world.id}/${selected.id}/quiz`}
-                className={style.quizButton}
-              >
-                🧪 Level-Quiz starten
-              </Link>
-            </>
-          ) : (
-            <p className={style.quizHint}>
-              🔒 Dieses Level ist noch gesperrt. Bestehe zuerst das Quiz des
-              Levels davor.
-            </p>
-          )}
+          <p className={style.stars} data-done={selectedStars > 0}>
+            {starString(selectedStars)} — {selectedStars} von {MAX_STARS}{" "}
+            Sternen
+          </p>
+          <ul className={style.chapterList}>
+            {selected.chapters.map((chapter) => {
+              const chapterState = getChapterState(chapter);
+              return (
+                <li key={chapter.path}>
+                  <Link to={chapter.path} className={style.chapterLink}>
+                    <span
+                      className={style.chapterState}
+                      data-state={chapterState}
+                      title={CHAPTER_STATE_LABEL[chapterState]}
+                    >
+                      {STATE_ICON[chapterState]}
+                    </span>
+                    <span>{chapter.title}</span>
+                    <span className={style.chapterGo}>spielen →</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <p className={style.quizHint}>
+            {isLevelDone(world.id, selected.id)
+              ? "✅ Level abgeschlossen. Ein weiterer Versuch kann dir mehr Sterne bringen — dein bestes Ergebnis bleibt erhalten."
+              : "Am Ende des Levels wartet ein kurzes Quiz. Löst du es, gilt das Level als abgeschlossen — je nach Ergebnis mit 1 bis 3 Sternen."}
+          </p>
+          <Link
+            to={`/fms/binaria/${world.id}/${selected.id}/quiz`}
+            className={style.quizButton}
+          >
+            🧪 Level-Quiz starten
+          </Link>
         </div>
       )}
     </div>

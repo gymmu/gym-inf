@@ -35,7 +35,6 @@ const FmsSVGPfade2 = lazy(() => import("@pages-fms/svg-pfade-2.jsx"));
 const FmsSVGPfadeBoss = lazy(() => import("@pages-fms/svg-pfade-boss.jsx"));
 const FmsSVGMix = lazy(() => import("@pages-fms/svg-mix.jsx"));
 const FmsSVGEndboss = lazy(() => import("@pages-fms/svg-endboss.jsx"));
-const FmsSVGWip = lazy(() => import("@pages-fms/svg-wip.jsx"));
 const FmsSVG = lazy(() => import("@pages/fms/svg.mdx"));
 const FmsSVGAnimation = lazy(() => import("@pages/fms/svg-animation.mdx"));
 const FmsSVGAufgaben = lazy(() => import("@pages/fms/svg-aufgaben.mdx"));
@@ -429,36 +428,6 @@ export const routes = [
       {
         path: "/fms/svg-pfade-boss",
         element: <FmsSVGPfadeBoss />,
-      },
-      {
-        path: "/fms/svg-animation-1",
-        element: (
-          <FmsSVGWip
-            title="Animationen 1 — Bewegung"
-            worldId="animatia"
-            worldName="Animatia"
-          />
-        ),
-      },
-      {
-        path: "/fms/svg-animation-2",
-        element: (
-          <FmsSVGWip
-            title="Animationen 2 — Timing und Pfade"
-            worldId="animatia"
-            worldName="Animatia"
-          />
-        ),
-      },
-      {
-        path: "/fms/svg-animation-boss",
-        element: (
-          <FmsSVGWip
-            title="Zwischenboss: Der Zeitgeist"
-            worldId="animatia"
-            worldName="Animatia"
-          />
-        ),
       },
       {
         path: "/fms/svg-mix",

@@ -1,0 +1,130 @@
+.wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ── Geräte ───────────────────────────────────────────────────────── */
+
+.host {
+  fill: color-mix(in srgb, var(--color-fg) 6%, var(--color-bg));
+  stroke: color-mix(in srgb, var(--color-fg) 25%, transparent);
+  stroke-width: 1;
+  transition: all var(--transition-slow);
+}
+
+.sender {
+  stroke: var(--color-yellow);
+  fill: color-mix(in srgb, var(--color-yellow) 15%, var(--color-bg));
+}
+
+.target {
+  stroke: var(--color-green);
+  fill: color-mix(in srgb, var(--color-green) 18%, var(--color-bg));
+}
+
+.wasted {
+  stroke: var(--color-red);
+  fill: color-mix(in srgb, var(--color-red) 12%, var(--color-bg));
+  stroke-dasharray: 3 3;
+}
+
+.hostLabel,
+.boxLabel,
+.caption {
+  fill: var(--color-fg);
+  text-anchor: middle;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.boxLabel {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  fill: color-mix(in srgb, var(--color-fg) 80%, var(--color-bg));
+}
+
+.caption {
+  font-size: 11px;
+  fill: var(--color-gray);
+}
+
+/* ── Leitungen ────────────────────────────────────────────────────── */
+
+.hubBox {
+  fill: color-mix(in srgb, var(--color-red) 8%, var(--color-bg));
+  stroke: color-mix(in srgb, var(--color-red) 35%, transparent);
+}
+
+.switchBox {
+  fill: color-mix(in srgb, var(--color-blue) 8%, var(--color-bg));
+  stroke: color-mix(in srgb, var(--color-blue) 35%, transparent);
+}
+
+.wire {
+  stroke: color-mix(in srgb, var(--color-fg) 18%, transparent);
+  stroke-width: 1;
+}
+
+.wireSend {
+  stroke: var(--color-yellow);
+  stroke-width: 2;
+}
+
+.wireTarget {
+  stroke: var(--color-green);
+  stroke-width: 2;
+}
+
+.wireWaste {
+  stroke: var(--color-red);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+/* ── Legende ──────────────────────────────────────────────────────── */
+
+.legend {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--color-gray);
+}
+
+.dotSend::before,
+.dotTarget::before,
+.dotWaste::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: var(--radius-full);
+  margin-right: 0.35rem;
+  vertical-align: baseline;
+}
+
+.dotSend::before {
+  background-color: var(--color-yellow);
+}
+
+.dotTarget::before {
+  background-color: var(--color-green);
+}
+
+.dotWaste::before {
+  background-color: var(--color-red);
+}

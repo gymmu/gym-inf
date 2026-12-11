@@ -1,0 +1,43 @@
+.visual {
+  margin: 0.6rem 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.frame {
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--color-fg) 10%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, var(--color-fg) 2.5%, var(--color-bg));
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  overflow-x: auto;
+}
+
+.frame > :first-child {
+  margin-top: 0;
+}
+
+.frame > :last-child {
+  margin-bottom: 0;
+}
+
+.caption {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 0.65rem;
+  border-left: 2px solid
+    color-mix(in srgb, var(--color-yellow) 45%, transparent);
+  text-align: left;
+}
+
+.captionTitle {
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--color-fg) 88%, var(--color-bg));
+}
+
+.note {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-fg) 62%, var(--color-bg));
+}

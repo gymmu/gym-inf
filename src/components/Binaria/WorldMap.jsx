@@ -1,18 +1,29 @@
 import Biit from "@components/gym/Biit/Biit";
 import { Link } from "react-router-dom";
-import { binariaWorlds, MAP_HEIGHT, MAP_WIDTH } from "@/data/binaria";
+import {
+  binariaWorlds,
+  getYearsWithWorlds,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  YEAR_DIVIDER_X,
+} from "@/data/binaria";
 import style from "./Map.module.css";
 import { blobPath, smoothPath } from "./mapUtils";
 import { useBinariaProgress } from "./useBinariaProgress";
-import { useBinariaUnlock } from "./useBinariaUnlock";
+import { useBinariaStars } from "./useBinariaStars";
 
-const routePoints = binariaWorlds.map((world) => [world.x, world.y]);
-const routeD = smoothPath(routePoints);
+const years = getYearsWithWorlds();
+
+/** Pro Schuljahr eine eigene Reiseroute — die Jahre sind getrennte Gebiete. */
+const yearRoutes = years.map((year) => ({
+  id: year.id,
+  d: smoothPath(year.worlds.map((world) => [world.x, world.y])),
+}));
 
 const islands = binariaWorlds.map((world, index) => ({
   id: world.id,
   accent: world.accent,
-  d: blobPath(world.x, world.y, 92 + (index % 3) * 10, index * 1.7 + 1),
+  d: blobPath(world.x, world.y, 78 + (index % 3) * 8, index * 1.7 + 1),
 }));
 
 /** Kleine Deko-Wellen im "Datenmeer". */
@@ -23,7 +34,7 @@ const waves = Array.from({ length: 14 }, (_, i) => ({
 
 export default function WorldMap() {
   const { getWorldState, currentWorldId } = useBinariaProgress();
-  const { isWorldUnlocked } = useBinariaUnlock();
+  const { getWorldStars } = useBinariaStars();
 
   return (
     <div className={style.mapWrapper}>
@@ -72,9 +83,35 @@ export default function WorldMap() {
             />
           ))}
 
-          {/* Reiseroute von Welt zu Welt */}
-          <path d={routeD} className={style.routeShadow} />
-          <path d={routeD} className={style.route} />
+          {/* Trennung der beiden Schuljahre */}
+          <path
+            d={`M ${YEAR_DIVIDER_X} 20 L ${YEAR_DIVIDER_X} ${MAP_HEIGHT - 20}`}
+            className={style.yearDivider}
+          />
+          <text
+            x={YEAR_DIVIDER_X / 2}
+            y={40}
+            className={style.yearLabel}
+            textAnchor="middle"
+          >
+            {years[0]?.icon} {years[0]?.label}
+          </text>
+          <text
+            x={(YEAR_DIVIDER_X + MAP_WIDTH) / 2}
+            y={40}
+            className={style.yearLabel}
+            textAnchor="middle"
+          >
+            {years[1]?.icon} {years[1]?.label}
+          </text>
+
+          {/* Reiseroute von Welt zu Welt (pro Schuljahr) */}
+          {yearRoutes.map((route) => (
+            <g key={route.id}>
+              <path d={route.d} className={style.routeShadow} />
+              <path d={route.d} className={style.route} />
+            </g>
+          ))}
 
           {islands.map((island) => {
             const state = getWorldState(
@@ -102,13 +139,13 @@ export default function WorldMap() {
 
         {binariaWorlds.map((world) => {
           const state = getWorldState(world);
-          const unlocked = isWorldUnlocked(world.id);
+          const worldStars = getWorldStars(world);
           const isCurrent = world.id === currentWorldId;
           return (
             <Link
               key={world.id}
               to={`/fms/binaria/${world.id}`}
-              className={`${style.node} ${style.worldNode} ${isCurrent ? style.current : ""} ${unlocked ? "" : style.locked}`}
+              className={`${style.node} ${style.worldNode} ${isCurrent ? style.current : ""}`}
               style={{
                 left: `${(world.x / MAP_WIDTH) * 100}%`,
                 top: `${(world.y / MAP_HEIGHT) * 100}%`,
@@ -121,11 +158,10 @@ export default function WorldMap() {
                   <Biit variant="small" size={110} animate />
                 </span>
               )}
-              <span
-                className={style.nodeIcon}
-                data-status={unlocked ? state.status : "locked"}
-              >
-                {!unlocked ? "🔒" : state.status === "done" ? "🏁" : world.icon}
+              <span className={style.nodeIcon} data-status={state.status}>
+                {worldStars.levelsDone === worldStars.levels
+                  ? "🏁"
+                  : world.icon}
               </span>
               <span className={style.nodeLabel}>
                 <strong>{world.name}</strong>
@@ -140,7 +176,8 @@ export default function WorldMap() {
                   />
                 </span>
                 <span className={style.nodeMeta}>
-                  {state.levelsDone}/{state.levels} Levels · {state.percent}%
+                  {worldStars.levelsDone}/{worldStars.levels} Levels · ⭐{" "}
+                  {worldStars.earned}/{worldStars.max}
                 </span>
               </span>
             </Link>
@@ -149,8 +186,11 @@ export default function WorldMap() {
       </div>
 
       <p className={style.hint}>
-        Tipp: Klicke auf ein Land, um die Levels zu sehen. Gesperrte Länder 🔒
-        öffnen sich, sobald du die Level-Quizze davor bestanden hast.
+        Links liegen die Länder der <strong>1. Klasse</strong>, rechts hinter
+        der Grenze die Länder der <strong>2. Klasse</strong>. Klicke auf ein
+        Land, um die Levels zu sehen. Alle Länder sind offen — ein Level gilt
+        als abgeschlossen, sobald du sein Quiz gelöst hast. Je nach Ergebnis
+        gibt es 1 bis 3 Sterne ⭐.
       </p>
     </div>
   );

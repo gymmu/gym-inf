@@ -1,0 +1,125 @@
+.wrap {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ── Bitleiste ────────────────────────────────────────────────────── */
+
+.bits {
+  display: flex;
+  gap: 1px;
+  font-family: ui-monospace, monospace;
+  font-size: clamp(0.5rem, 1.4vw, 0.8rem);
+}
+
+.bit {
+  flex: 1;
+  text-align: center;
+  padding: 0.35rem 0;
+  border-radius: 2px;
+  transition: background-color var(--transition-base);
+}
+
+.net {
+  background-color: color-mix(
+    in srgb,
+    var(--color-yellow) 28%,
+    var(--color-bg)
+  );
+  color: var(--color-fg);
+}
+
+.host {
+  background-color: color-mix(in srgb, var(--color-blue) 22%, var(--color-bg));
+  color: color-mix(in srgb, var(--color-fg) 80%, var(--color-bg));
+}
+
+.border {
+  box-shadow: -2px 0 0 0 var(--color-fg);
+}
+
+.octet {
+  margin-left: 0.35rem;
+}
+
+/* ── Beschriftung ─────────────────────────────────────────────────── */
+
+.scale {
+  display: flex;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--color-gray);
+}
+
+.netLabel,
+.hostLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-top: 0.15rem;
+  border-top: 2px solid;
+}
+
+.netLabel {
+  border-color: color-mix(in srgb, var(--color-yellow) 60%, transparent);
+}
+
+.hostLabel {
+  border-color: color-mix(in srgb, var(--color-blue) 60%, transparent);
+  text-align: right;
+}
+
+/* ── Regler ───────────────────────────────────────────────────────── */
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.controlLabel {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gray);
+}
+
+.slider {
+  flex: 1;
+  accent-color: var(--color-yellow);
+}
+
+.cidr {
+  font-family: ui-monospace, monospace;
+  font-size: 0.95rem;
+  color: var(--color-yellow);
+  min-width: 3ch;
+}
+
+/* ── Kennzahlen ───────────────────────────────────────────────────── */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 0.3rem 0 0;
+}
+
+.facts div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.facts dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray);
+}
+
+.facts dd {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.92rem;
+}

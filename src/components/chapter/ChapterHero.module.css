@@ -1,0 +1,131 @@
+.hero {
+  /* Absichtlich kürzer als der sichtbare Bereich: Der nächste Abschnitt
+     lugt unten hervor und signalisiert, dass man scrollen kann. */
+  min-height: min(82vh, calc(var(--body-height) - 4rem));
+  padding-block: clamp(1.5rem, 6vh, 4rem) 0;
+  display: grid;
+  align-content: center;
+  position: relative;
+  background:
+    radial-gradient(
+      120% 80% at 85% 0%,
+      color-mix(in srgb, var(--color-yellow) 7%, transparent) 0%,
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--color-bg) 92%, black);
+  border-bottom: var(--border-width) solid
+    color-mix(in srgb, var(--color-fg) 12%, transparent);
+}
+
+.inner {
+  grid-column: content;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding-bottom: clamp(2rem, 6vh, 4rem);
+}
+
+.text {
+  text-align: left;
+}
+
+.kicker {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gray);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 1.1rem 0 0;
+  max-width: 46ch;
+  font-size: clamp(0.98rem, 1.1vw, 1.12rem);
+  line-height: 1.6;
+  text-align: left;
+  color: color-mix(in srgb, var(--color-fg) 82%, var(--color-bg));
+}
+
+.topics {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+}
+
+.topics li {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--color-fg) 18%, transparent);
+  color: color-mix(in srgb, var(--color-fg) 72%, var(--color-bg));
+}
+
+.media {
+  min-width: 0;
+}
+
+/* ── Scroll-Hinweis ───────────────────────────────────────────────── */
+
+.cue {
+  grid-column: content;
+  display: grid;
+  justify-items: center;
+  padding-bottom: 1.1rem;
+}
+
+.cueLine {
+  width: 1px;
+  height: 2.4rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-yellow) 70%, transparent)
+  );
+  animation: cue 2.4s ease-in-out infinite;
+}
+
+@keyframes cue {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scaleY(0.7);
+    transform-origin: top;
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cueLine {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+@media (width < 920px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .hero {
+    min-height: auto;
+  }
+}

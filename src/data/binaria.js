@@ -2,17 +2,44 @@
  * Binaria — die spielerische Übersichtskarte über das Lerngebiet.
  *
  * Aufbau:
- *   Welt (Land)  ->  Level  ->  Kapitel (Seiten der Webseite)
+ *   Schuljahr  ->  Welt (Land)  ->  Level  ->  Kapitel (Seiten der Webseite)
+ *
+ * Jede Welt gehört zu einem Schuljahr (`year`: 1 = 1. Klasse, 2 = 2. Klasse).
+ * Die Karte und die Navigationsleiste benutzen genau diese Einteilung.
  *
  * Die Positionen (`x` / `y`) beziehen sich auf das Koordinatensystem der
  * Übersichtskarte (viewBox "0 0 1000 600").
  *
  * Die Levels einer Welt werden automatisch als Serpentine angeordnet,
  * darum brauchen sie keine Koordinaten.
+ *
+ * Es ist nichts gesperrt: Ein Level gilt als abgeschlossen, sobald sein
+ * Quiz gelöst wurde — je nach Ergebnis mit 1 bis 3 Sternen.
  */
 
 export const MAP_WIDTH = 1000;
 export const MAP_HEIGHT = 600;
+
+/** X-Position der Trennlinie zwischen 1. und 2. Klasse auf der Karte. */
+export const YEAR_DIVIDER_X = 748;
+
+/** Die beiden Schuljahre, in die Binaria aufgeteilt ist. */
+export const binariaYears = [
+  {
+    id: 1,
+    label: "1. Klasse",
+    short: "1. Kl.",
+    subtitle: "Bits, Vektorgrafik, Netze und Algorithmen",
+    icon: "🌱",
+  },
+  {
+    id: 2,
+    label: "2. Klasse",
+    short: "2. Kl.",
+    subtitle: "Tabellenkalkulation und Webdesign",
+    icon: "🌳",
+  },
+];
 
 export const binariaWorlds = [
   {
@@ -23,17 +50,22 @@ export const binariaWorlds = [
       "Hier beginnt die Reise von Biit. In den Gassen von Byteburg lernst du, " +
       "woraus die digitale Welt gebaut ist: aus Nullen und Einsen.",
     icon: "🏰",
+    year: 1,
     color: "var(--color-yellow)",
     accent: "#fabd2f",
-    x: 130,
-    y: 450,
+    x: 120,
+    y: 460,
     levels: [
       {
         id: "bitwald",
         name: "Bitwald",
         icon: "✨",
         chapters: [
-          { title: "Willkommen in der Welt der Bits", path: "/fms/biit-story" },
+          {
+            title: "Willkommen in der Welt der Bits",
+            navTitle: "Willkommen in der Welt der Bits",
+            path: "/fms/biit-story",
+          },
         ],
       },
       {
@@ -44,6 +76,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Zwischenboss: Bau dein Byte — Bits und Bytes",
+            navTitle: "🧩 Zwischenboss: Bau dein Byte",
             path: "/fms/byte-quiz-bits",
             completeOnVisit: true,
           },
@@ -65,6 +98,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Quiz: Bau dein Byte",
+            navTitle: "👑 Endboss: Bau dein Byte",
             path: "/fms/byte-quiz",
             completeOnVisit: true,
           },
@@ -80,10 +114,11 @@ export const binariaWorlds = [
       "Jenseits der Pixelküste liegt Vektoria. Hier werden Bilder nicht aus " +
       "Punkten, sondern aus Formen, Linien und Pfaden gebaut — mit SVG.",
     icon: "🗺️",
+    year: 1,
     color: "var(--color-aqua)",
     accent: "#8ec07c",
-    x: 320,
-    y: 300,
+    x: 285,
+    y: 240,
     levels: [
       {
         id: "svg-tor",
@@ -111,6 +146,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Zwischenboss: Formen treffen",
+            navTitle: "🛡️ Zwischenboss: Formenwächter",
             path: "/fms/svg-formen-boss",
             completeOnVisit: true,
           },
@@ -144,6 +180,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Zwischenboss: Linien und Vielecke",
+            navTitle: "🛡️ Zwischenboss: Linienmeister",
             path: "/fms/svg-linien-boss",
             completeOnVisit: true,
           },
@@ -176,6 +213,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Zwischenboss: Das Labyrinth",
+            navTitle: "👹 Zwischenboss: Pfadmeister",
             path: "/fms/svg-pfade-boss",
             completeOnVisit: true,
           },
@@ -190,6 +228,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Gemischte Aufgaben (Prüfungstraining)",
+            navTitle: "🎯 Übungsarena",
             path: "/fms/svg-mix",
           },
         ],
@@ -199,51 +238,11 @@ export const binariaWorlds = [
         name: "Der Vektorfürst",
         icon: "👑",
         type: "boss",
-        chapters: [{ title: "Endboss von Vektoria", path: "/fms/svg-endboss" }],
-      },
-    ],
-  },
-  {
-    id: "animatia",
-    name: "Animatia",
-    subtitle: "Bewegung und Animationen (SVG)",
-    description:
-      "Nördlich von Vektoria tickt die Zeit anders: In Animatia lernen die " +
-      "Formen laufen. Hier bringst du SVG-Grafiken in Bewegung.",
-    icon: "🎬",
-    color: "var(--color-red)",
-    accent: "#fb4934",
-    x: 420,
-    y: 140,
-    levels: [
-      {
-        id: "animationswerkstatt",
-        name: "Animationswerkstatt",
-        icon: "⏱️",
-        chapters: [
-          { title: "Animationen 1 — Bewegung", path: "/fms/svg-animation-1" },
-        ],
-      },
-      {
-        id: "animationsgipfel",
-        name: "Animationsgipfel",
-        icon: "🎞️",
         chapters: [
           {
-            title: "Animationen 2 — Timing und Pfade",
-            path: "/fms/svg-animation-2",
-          },
-        ],
-      },
-      {
-        id: "animations-boss",
-        name: "Der Zeitgeist",
-        icon: "🌀",
-        type: "boss",
-        chapters: [
-          {
-            title: "Zwischenboss: Animationen",
-            path: "/fms/svg-animation-boss",
+            title: "Endboss von Vektoria",
+            navTitle: "👑 Endboss: Vektorfürst",
+            path: "/fms/svg-endboss",
           },
         ],
       },
@@ -257,10 +256,11 @@ export const binariaWorlds = [
       "Im Netzhafen laufen alle Datenleitungen zusammen. Hier lernst du, wie " +
       "Daten um die Welt reisen — und wie man sie schützt.",
     icon: "🌐",
+    year: 1,
     color: "var(--color-blue)",
     accent: "#83a598",
-    x: 505,
-    y: 460,
+    x: 455,
+    y: 475,
     levels: [
       {
         id: "internet",
@@ -281,7 +281,13 @@ export const binariaWorlds = [
         name: "Prüfstation",
         icon: "❓",
         type: "quiz",
-        chapters: [{ title: "Quiz: Internet", path: "/fms/internet-quiz" }],
+        chapters: [
+          {
+            title: "Quiz: Internet",
+            navTitle: "❓ Quiz: Internet",
+            path: "/fms/internet-quiz",
+          },
+        ],
       },
       {
         id: "tunnel",
@@ -289,7 +295,11 @@ export const binariaWorlds = [
         icon: "🚇",
         chapters: [
           { title: "VPN", path: "/fms/vpn" },
-          { title: "Quiz: VPN", path: "/fms/vpn-quiz" },
+          {
+            title: "Quiz: VPN",
+            navTitle: "❓ Quiz: VPN",
+            path: "/fms/vpn-quiz",
+          },
         ],
       },
       {
@@ -311,7 +321,13 @@ export const binariaWorlds = [
         name: "Passwortfestung",
         icon: "🛡️",
         type: "boss",
-        chapters: [{ title: "Passwörter", path: "/fms/passwoerter" }],
+        chapters: [
+          {
+            title: "Passwörter",
+            navTitle: "🛡️ Passwortfestung",
+            path: "/fms/passwoerter",
+          },
+        ],
       },
     ],
   },
@@ -323,10 +339,13 @@ export const binariaWorlds = [
       "In Algoria zählt nur eines: der richtige Plan. Schritt für Schritt " +
       "lernst du, wie Probleme systematisch gelöst werden.",
     icon: "🧩",
+    year: 1,
+    // Kapitel sind noch in Arbeit: in der Navigation nur das Land zeigen.
+    chaptersHidden: true,
     color: "var(--color-purple)",
     accent: "#d3869b",
-    x: 690,
-    y: 280,
+    x: 625,
+    y: 230,
     levels: [
       {
         id: "algo-start",
@@ -386,8 +405,16 @@ export const binariaWorlds = [
         icon: "👑",
         type: "boss",
         chapters: [
-          { title: "Aufgaben", path: "/fms/algorithmen-aufgaben" },
-          { title: "Glossar", path: "/fms/algorithmen-glossar" },
+          {
+            title: "Aufgaben",
+            navTitle: "👑 Arena: Aufgaben",
+            path: "/fms/algorithmen-aufgaben",
+          },
+          {
+            title: "Glossar",
+            navTitle: "📖 Glossar",
+            path: "/fms/algorithmen-glossar",
+          },
         ],
       },
     ],
@@ -395,15 +422,16 @@ export const binariaWorlds = [
   {
     id: "tabellental",
     name: "Tabellental",
-    subtitle: "Tabellenkalkulation (2. Klasse)",
+    subtitle: "Tabellenkalkulation",
     description:
       "Im Tabellental wird gerechnet, sortiert und ausgewertet — alles in " +
       "Zeilen und Spalten.",
     icon: "📊",
+    year: 2,
     color: "var(--color-green)",
     accent: "#b8bb26",
-    x: 820,
-    y: 460,
+    x: 875,
+    y: 185,
     levels: [
       {
         id: "excel-start",
@@ -425,15 +453,18 @@ export const binariaWorlds = [
   {
     id: "webfeld",
     name: "Webfeld",
-    subtitle: "Webdesign mit HTML, CSS und JavaScript (2. Klasse)",
+    subtitle: "Webdesign mit HTML, CSS und JavaScript",
     description:
       "Ganz im Norden von Binaria entstehen Webseiten: Struktur, Gestaltung " +
       "und Interaktion.",
     icon: "🕸️",
+    year: 2,
+    // Kapitel sind noch in Arbeit: in der Navigation nur das Land zeigen.
+    chaptersHidden: true,
     color: "var(--color-orange)",
     accent: "#fe8019",
-    x: 880,
-    y: 140,
+    x: 875,
+    y: 445,
     levels: [
       {
         id: "html",
@@ -464,4 +495,24 @@ export function getWorld(worldId) {
 
 export function getAllChapters(world) {
   return world.levels.flatMap((level) => level.chapters);
+}
+
+/** Alle Welten eines Schuljahres (1 oder 2), in der Reihenfolge der Karte. */
+export function getWorldsByYear(year) {
+  return binariaWorlds.filter((world) => world.year === year);
+}
+
+/** Schuljahre mit ihren Welten — praktisch für Karte und Navigation. */
+export function getYearsWithWorlds() {
+  return binariaYears.map((year) => ({
+    ...year,
+    worlds: getWorldsByYear(year.id),
+  }));
+}
+
+/** Das Schuljahr, zu dem eine Welt gehört. */
+export function getYearOfWorld(worldId) {
+  const world = getWorld(worldId);
+  if (!world) return null;
+  return binariaYears.find((year) => year.id === world.year) || null;
 }

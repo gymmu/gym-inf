@@ -1,0 +1,37 @@
+.term {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted
+    color-mix(in srgb, var(--color-yellow) 70%, transparent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  translate: -50% 0;
+  z-index: var(--z-tooltip);
+  width: max-content;
+  max-width: 24ch;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-fg) 92%, var(--color-bg));
+  color: var(--color-bg);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.term:hover .tip,
+.term:focus-visible .tip {
+  opacity: 1;
+}

@@ -1,9 +1,10 @@
 /**
  * Level-Quizze von Binaria.
  *
- * Am Ende jedes Levels steht ein kleines Quiz mit 4–6 Fragen. Wird es
- * bestanden, schaltet sich das nächste Level frei (siehe
- * `src/components/Binaria/useBinariaUnlock.js`).
+ * Am Ende jedes Levels steht ein kleines Quiz mit 4–6 Fragen. Es ist nichts
+ * gesperrt: Ein Level gilt als abgeschlossen, sobald sein Quiz gelöst wurde.
+ * Je nach Ergebnis gibt es 1 bis 3 Sterne (siehe
+ * `src/components/Binaria/useBinariaStars.js`).
  *
  * Aufbau eines Quiz:
  *
@@ -26,11 +27,14 @@
  *
  * Hinweis: Die Fragen werden später ergänzt (die Kapitel werden vorher noch
  * überarbeitet). Solange für ein Level kein Quiz hinterlegt ist, kann das
- * Level über den Button "Level abschliessen" freigegeben werden.
+ * Level über den Button "Level abschliessen" mit einem Stern erledigt werden.
  */
 
-/** Anteil richtiger Antworten, der zum Bestehen nötig ist. */
-export const QUIZ_PASS_RATIO = 0.8;
+/** Anteil richtiger Antworten, der für einen Stern nötig ist. */
+export const QUIZ_PASS_RATIO = 0.6;
+
+/** Ab welchem Anteil richtiger Antworten es 1, 2 bzw. 3 Sterne gibt. */
+export const STAR_RATIOS = { 1: QUIZ_PASS_RATIO, 2: 0.8, 3: 1 };
 
 /** Empfohlene Anzahl Fragen pro Level-Quiz. */
 export const QUIZ_MIN_QUESTIONS = 4;
@@ -661,7 +665,21 @@ export function getLevelQuiz(levelId) {
   return quiz;
 }
 
-/** Anzahl Fragen, die zum Bestehen richtig sein müssen. */
+/** Anzahl Fragen, die für den ersten Stern richtig sein müssen. */
 export function requiredCorrect(total) {
   return Math.ceil(total * QUIZ_PASS_RATIO);
+}
+
+/** Anzahl Fragen, die für `stars` Sterne richtig sein müssen. */
+export function requiredForStars(total, stars) {
+  return Math.ceil(total * (STAR_RATIOS[stars] ?? 1));
+}
+
+/** Sterne (0–3) für ein Quiz-Ergebnis. */
+export function starsForScore(correct, total) {
+  if (total === 0) return 0;
+  if (correct >= requiredForStars(total, 3)) return 3;
+  if (correct >= requiredForStars(total, 2)) return 2;
+  if (correct >= requiredForStars(total, 1)) return 1;
+  return 0;
 }

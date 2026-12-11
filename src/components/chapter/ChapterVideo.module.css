@@ -1,0 +1,223 @@
+/* ── Platzhalter im Hero ──────────────────────────────────────────── */
+
+.slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, var(--color-bg) 80%, black);
+  overflow: hidden;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  border: var(--border-width) dashed var(--border-color);
+  color: var(--color-gray);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Dezenter Rahmen, solange der Player angedockt darüber liegt */
+.slotHint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-fg) 12%, transparent);
+}
+
+/* ── Vorschaubild (lädt YouTube erst beim Klick) ──────────────────── */
+
+.facade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background-color: var(--color-bg-dark);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  color: var(--color-fg);
+  transition: filter var(--transition-base);
+}
+
+.facade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.75) 0%,
+    rgb(0 0 0 / 0.15) 45%,
+    rgb(0 0 0 / 0.05) 100%
+  );
+}
+
+.facade:hover,
+.facade:focus-visible {
+  filter: brightness(1.08);
+  outline: none;
+}
+
+.play {
+  position: relative;
+  z-index: 1;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-fg) 35%, transparent);
+  display: grid;
+  place-items: center;
+  transition:
+    transform var(--transition-base),
+    background-color var(--transition-base);
+}
+
+.play::before {
+  content: "";
+  border-style: solid;
+  border-width: 0.7rem 0 0.7rem 1.15rem;
+  border-color: transparent transparent transparent var(--color-fg);
+  translate: 0.18rem 0;
+}
+
+.facade:hover .play,
+.facade:focus-visible .play {
+  transform: scale(1.08);
+  background-color: color-mix(in srgb, var(--color-yellow) 85%, transparent);
+}
+
+.facade:hover .play::before,
+.facade:focus-visible .play::before {
+  border-left-color: var(--color-bg);
+}
+
+.facadeTitle {
+  position: absolute;
+  z-index: 1;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.9rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+  opacity: 0.85;
+}
+
+/* ── Player (fix positioniert, wandert nie im DOM) ────────────────── */
+
+.player {
+  position: fixed;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: #000;
+  z-index: 40;
+}
+
+.docked {
+  box-shadow: var(--shadow-md);
+}
+
+.pip {
+  z-index: var(--z-modal);
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-fg) 20%, transparent);
+  cursor: grab;
+}
+
+.busy {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Während des Ziehens darf das Iframe keine Pointer-Events schlucken */
+.busy .frame {
+  pointer-events: none;
+}
+
+/* ── Steuerung ────────────────────────────────────────────────────── */
+
+.controls {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.controls:focus-within {
+  opacity: 1;
+}
+
+.player:hover .controls {
+  opacity: 1;
+}
+
+.ctrl {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--color-fg);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.ctrl:hover,
+.ctrl:focus-visible {
+  background-color: var(--color-yellow);
+  color: var(--color-bg);
+  outline: none;
+}
+
+/* Skalieren im Bild-im-Bild-Modus */
+.grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  cursor: nwse-resize;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    color-mix(in srgb, var(--color-fg) 55%, transparent) 50%
+  );
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.player:hover .grip {
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play,
+  .facade {
+    transition: none;
+  }
+}

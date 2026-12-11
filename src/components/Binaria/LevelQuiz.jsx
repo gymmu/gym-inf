@@ -1,9 +1,14 @@
 import Biit from "@components/gym/Biit/Biit";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { getLevelQuiz, requiredCorrect } from "@/data/binariaQuizzes";
+import {
+  getLevelQuiz,
+  requiredCorrect,
+  requiredForStars,
+  starsForScore,
+} from "@/data/binariaQuizzes";
 import style from "./LevelQuiz.module.css";
-import { useBinariaUnlock } from "./useBinariaUnlock";
+import { MAX_STARS, starString, useBinariaStars } from "./useBinariaStars";
 
 /** Deterministisches Mischen (gleicher Versuch → gleiche Reihenfolge). */
 function shuffle(items, seed) {
@@ -18,7 +23,7 @@ function shuffle(items, seed) {
 }
 
 export default function LevelQuiz({ world, level }) {
-  const { markLevelPassed, isLevelPassed, getNextLevel } = useBinariaUnlock();
+  const { setLevelStars, getLevelStars, getNextLevel } = useBinariaStars();
   const quiz = getLevelQuiz(level.id);
 
   const [attempt, setAttempt] = useState(0);
@@ -34,7 +39,8 @@ export default function LevelQuiz({ world, level }) {
     }));
   }, [quiz, attempt]);
 
-  const alreadyPassed = isLevelPassed(world.id, level.id);
+  const earnedStars = getLevelStars(world.id, level.id);
+  const alreadyPassed = earnedStars > 0;
   const next = getNextLevel(world.id, level.id);
   const total = questions.length;
   const needed = requiredCorrect(total);
@@ -50,9 +56,10 @@ export default function LevelQuiz({ world, level }) {
       const chosen = answers[question.key];
       return question.answers.some((a) => a.text === chosen && a.correct);
     }).length;
-    const passed = correct >= needed;
-    setResult({ correct, passed });
-    if (passed) markLevelPassed(world.id, level.id);
+    const stars = starsForScore(correct, total);
+    const passed = stars > 0;
+    setResult({ correct, passed, stars });
+    if (passed) setLevelStars(world.id, level.id, stars);
   }
 
   function handleRetry() {
@@ -75,22 +82,25 @@ export default function LevelQuiz({ world, level }) {
 
         <p className={style.placeholder}>
           Für dieses Level sind die Quizfragen noch in Arbeit. Du kannst das
-          Level trotzdem abschliessen und weiterziehen.
+          Level trotzdem abschliessen und weiterziehen — Sterne gibt es erst,
+          wenn das Quiz bereit ist.
         </p>
 
         {alreadyPassed ? (
-          <p className={style.passed}>✅ Dieses Level ist abgeschlossen.</p>
+          <p className={style.passed}>
+            ✅ Dieses Level ist abgeschlossen. {starString(earnedStars)}
+          </p>
         ) : (
           <button
             type="button"
             className={style.primaryButton}
-            onClick={() => markLevelPassed(world.id, level.id)}
+            onClick={() => setLevelStars(world.id, level.id, 1)}
           >
             Level abschliessen
           </button>
         )}
 
-        <Footer world={world} next={next} unlocked={alreadyPassed} />
+        <Footer world={world} next={next} />
       </div>
     );
   }
@@ -104,7 +114,13 @@ export default function LevelQuiz({ world, level }) {
           {quiz.title || `Level-Quiz: ${level.name}`}
         </h2>
         <p className={style.subtitle}>
-          {world.name} · {total} Fragen · {needed} richtige zum Bestehen
+          {world.name} · {total} Fragen · ab {needed} richtigen gibt es Sterne
+        </p>
+        <p className={style.subtitle}>
+          ⭐ ab {requiredForStars(total, 1)} · ⭐⭐ ab{" "}
+          {requiredForStars(total, 2)} · ⭐⭐⭐ ab {requiredForStars(total, 3)}{" "}
+          richtigen Antworten
+          {earnedStars > 0 && ` · bisher: ${starString(earnedStars)}`}
         </p>
       </header>
 
@@ -170,14 +186,18 @@ export default function LevelQuiz({ world, level }) {
             <>
               <Biit variant="small" size={90} animate />
               <p className={style.passed}>
-                🎉 Bestanden! {result.correct} von {total} richtig.
-                {next && " Das nächste Level ist freigeschaltet."}
+                🎉 Geschafft! {result.correct} von {total} richtig —{" "}
+                {starString(result.stars)} ({result.stars} von {MAX_STARS}{" "}
+                Sternen).
+                {result.stars < MAX_STARS &&
+                  " Versuch es nochmals für mehr Sterne — dein bestes Ergebnis bleibt erhalten."}
               </p>
             </>
           ) : (
             <p>
-              {result.correct} von {total} richtig — du brauchst {needed}. Schau
-              dir die Kapitel nochmals an und versuche es erneut.
+              {result.correct} von {total} richtig — für einen Stern brauchst du{" "}
+              {needed}. Schau dir die Kapitel nochmals an und versuche es
+              erneut.
             </p>
           )}
           <button
@@ -190,22 +210,18 @@ export default function LevelQuiz({ world, level }) {
         </div>
       )}
 
-      <Footer
-        world={world}
-        next={next}
-        unlocked={alreadyPassed || result?.passed}
-      />
+      <Footer world={world} next={next} />
     </div>
   );
 }
 
-function Footer({ world, next, unlocked }) {
+function Footer({ world, next }) {
   return (
     <nav className={style.footer}>
       <Link to={`/fms/binaria/${world.id}`} className={style.backLink}>
         ← Zurück zur Karte von {world.name}
       </Link>
-      {unlocked && next && (
+      {next && (
         <Link
           to={`/fms/binaria/${next.world.id}`}
           className={style.primaryButton}

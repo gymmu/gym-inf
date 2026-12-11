@@ -1,20 +1,36 @@
+import {
+  Chapter,
+  ChapterHero,
+  ChapterSection,
+  Takeaway,
+  Term,
+  Visual,
+} from "@components/chapter";
 import DataTable from "@components/DataTable/DataTable";
-import Figure from "@components/Figure.jsx";
 import TorOnion from "@components/gym/TorOnion/TorOnion";
 import VpnTunnel from "@components/gym/VpnTunnel/VpnTunnel";
 import LearningGoals from "@components/LearningGoals.jsx";
-import Section from "@components/Section.jsx";
+
+// YouTube-ID des Erklärvideos zu diesem Kapitel.
+const VIDEO_ID = "";
 
 export default function GymVPN() {
   return (
     <>
-      <h1>VPN — Virtual Private Network</h1>
-      <p>
-        Ein VPN ist mehr als nur ein Werkzeug für Anonymität. Es ist eine
-        Netzwerktechnik, die ursprünglich entwickelt wurde, damit Mitarbeitende
-        von überall sicher auf Firmennetzwerke zugreifen können — daher der Name
-        &ldquo;Virtual <strong>Private</strong> Network&rdquo;.
-      </p>
+      <ChapterHero
+        kicker="Netzwerke · Kapitel 3"
+        title="VPN — Virtual Private Network"
+        lead="Ein Tunnel durch das offene Netz: Was dabei wirklich verschlüsselt wird, wer trotzdem mitliest — und wo die Grenzen der Anonymität liegen."
+        videoId={VIDEO_ID}
+        videoTitle="VPN — Virtual Private Network"
+        topics={[
+          "Tunneling",
+          "WireGuard & OpenVPN",
+          "Geoblocking",
+          "Split Tunneling",
+          "Tor",
+        ]}
+      />
 
       <LearningGoals>
         <ul>
@@ -39,296 +55,250 @@ export default function GymVPN() {
         </ul>
       </LearningGoals>
 
-      <section>
-        <h2>Wie funktioniert ein VPN-Tunnel?</h2>
-        <p>
-          Ein VPN erstellt einen <strong>verschlüsselten Tunnel</strong>{" "}
-          zwischen Ihrem Gerät und dem VPN-Server. Technisch gesehen geschieht
-          folgendes:
-        </p>
-        <ol>
-          <li>
-            <strong>Tunneling:</strong> Ihre IP-Pakete werden in neue Pakete
-            eingepackt (Enkapsulierung). Das originale Paket wird zum Inhalt des
-            neuen Pakets.
-          </li>
-          <li>
-            <strong>Verschlüsselung:</strong> Der Inhalt des Tunnels wird
-            verschlüsselt, sodass niemand auf dem Weg — auch nicht Ihr ISP — den
-            Inhalt lesen kann.
-          </li>
-          <li>
-            <strong>Neue Absenderadresse:</strong> Die äussere Hülle trägt Ihre
-            IP und die Adresse des VPN-Servers. Alle auf dem Weg sehen nur diese
-            Verbindung.
-          </li>
-          <li>
-            <strong>Entpacken beim VPN-Server:</strong> Dort wird entschlüsselt
-            und das originale Paket an das Ziel weitergeleitet.
-          </li>
-          <li>
-            <strong>Rückweg:</strong> Die Antwort kommt zum VPN-Server, wird
-            verschlüsselt und durch den Tunnel zurück zu Ihnen geschickt.
-          </li>
-        </ol>
+      <Chapter>
+        <ChapterSection
+          title="Der Tunnel"
+          lead="Ein VPN packt jedes Paket in ein zweites, verschlüsseltes Paket — unterwegs ist nur noch die Hülle sichtbar."
+        >
+          <ol>
+            <li>
+              <strong>Enkapsulierung:</strong> Das originale IP-Paket wird zum
+              Inhalt eines neuen Pakets.
+            </li>
+            <li>
+              <strong>Verschlüsselung:</strong> Dieser Inhalt ist unterwegs für
+              niemanden lesbar — auch nicht für den ISP.
+            </li>
+            <li>
+              <strong>Neue Absenderadresse:</strong> Die Hülle trägt nur Ihre IP
+              und die des VPN-Servers.
+            </li>
+            <li>
+              <strong>Entpacken:</strong> Der VPN-Server entschlüsselt und
+              schickt das originale Paket ans Ziel.
+            </li>
+            <li>
+              <strong>Rückweg:</strong> Die Antwort nimmt denselben Weg zurück
+              durch den Tunnel.
+            </li>
+          </ol>
 
-        <p>
-          Die folgende Visualisierung zeigt den vollständigen Hin- und Rückweg
-          eines Pakets — vergleiche, was der ISP mit und ohne VPN sieht:
-        </p>
-        <VpnTunnel />
+          <Visual
+            caption="Hin- und Rückweg eines Pakets"
+            note="Vergleichen Sie, was der ISP mit und ohne VPN sieht. Das Ziel der Verbindung verschiebt sich vom eigentlichen Server zum VPN-Server."
+            wide
+          >
+            <VpnTunnel />
+          </Visual>
 
-        <h3>Was sieht wer?</h3>
-        <DataTable
-          headers={["Beobachter", "Ohne VPN", "Mit VPN"]}
-          rows={[
-            [
-              "ISP",
-              "Alle Domains und IPs",
-              'Nur: "verbunden mit VPN-Server X"',
-            ],
-            [
-              "Lokales WLAN",
-              "Alle unverschlüsselten Daten",
-              "Nur verschlüsselte Pakete zum VPN",
-            ],
-            ["Ziel-Webseite", "Ihre echte IP-Adresse", "IP des VPN-Servers"],
-            ["VPN-Anbieter", "—", "Alle Ihre Anfragen (!)"],
-          ]}
-        />
-      </section>
+          <DataTable
+            caption="Wer sieht was?"
+            headers={["Beobachter", "Ohne VPN", "Mit VPN"]}
+            rows={[
+              [
+                "ISP",
+                "Alle Domains und IPs",
+                "Nur: verbunden mit VPN-Server X",
+              ],
+              [
+                "Lokales WLAN",
+                "Alle unverschlüsselten Daten",
+                "Nur verschlüsselte Pakete zum VPN",
+              ],
+              ["Ziel-Webseite", "Ihre echte IP-Adresse", "IP des VPN-Servers"],
+              ["VPN-Anbieter", "—", "Alle Ihre Anfragen"],
+            ]}
+          />
 
-      <Section>
-        <h2>VPN-Protokolle: WireGuard vs. OpenVPN</h2>
-        <p>
-          Nicht alle VPNs sind gleich. Das verwendete <strong>Protokoll</strong>{" "}
-          bestimmt die Sicherheit, Geschwindigkeit und
-          Implementierungskomplexität.
-        </p>
+          <Takeaway>
+            Ein VPN beseitigt das Vertrauensproblem nicht — es verschiebt es vom
+            ISP zum VPN-Anbieter.
+          </Takeaway>
+        </ChapterSection>
 
-        <h3>OpenVPN</h3>
-        <p>
-          OpenVPN ist seit 2001 der De-facto-Standard für kommerzielle
-          VPN-Dienste: nutzt TLS/SSL für den Schlüsselaustausch, AES-256-GCM für
-          Datenverschlüsselung, RSA oder ECDH für den Schlüsselaustausch. Läuft
-          über TCP oder UDP. Ca. 70.000 Zeilen Code — gross und komplex.
-        </p>
+        <ChapterSection
+          title="Protokolle: WireGuard und OpenVPN"
+          lead="Das Protokoll bestimmt Tempo, Angriffsfläche und Wartbarkeit."
+          band
+        >
+          <p>
+            <strong>OpenVPN</strong> (seit 2001) nutzt TLS für den
+            Schlüsselaustausch und AES-256-GCM für die Daten, läuft über TCP
+            oder UDP und umfasst rund 70'000 Zeilen Code.
+          </p>
+          <p>
+            <strong>WireGuard</strong> (seit 2015) setzt auf ChaCha20, Poly1305
+            und Curve25519. Mit rund 4'000 Zeilen Code ist es überschaubar genug
+            für eine vollständige{" "}
+            <Term def="Systematische Prüfung des Quellcodes auf Sicherheitslücken">
+              Audit
+            </Term>{" "}
+            und seit Linux 5.6 Teil des Kernels.
+          </p>
+          <DataTable
+            headers={["Eigenschaft", "OpenVPN", "WireGuard"]}
+            rows={[
+              ["Codegrösse", "~70'000 Zeilen", "~4'000 Zeilen"],
+              ["Geschwindigkeit", "Mittel", "Sehr schnell"],
+              ["Verschlüsselung", "AES-256", "ChaCha20-Poly1305"],
+              ["Reife", "Sehr erprobt (seit 2001)", "Modern (seit 2015)"],
+              ["Mobilgeräte", "Gut", "Ausgezeichnet"],
+            ]}
+          />
+        </ChapterSection>
 
-        <h3>WireGuard</h3>
-        <p>
-          WireGuard ist ein modernes VPN-Protokoll (2015) mit radikalem
-          Designprinzip: ChaCha20 für Verschlüsselung, Poly1305 für
-          Authentifizierung, Curve25519 für Schlüsselaustausch. Nur ca. 4.000
-          Zeilen Code, deutlich schneller, seit Linux 5.6 im Kernel integriert.
-        </p>
+        <ChapterSection
+          title="Geoblocking"
+          lead="Der Zielserver kennt nur die Absender-IP — und schliesst daraus auf das Land."
+        >
+          <DataTable
+            headers={["Situation", "Was passiert"]}
+            rows={[
+              [
+                "Ohne VPN, gesperrtes Land",
+                "Zielserver erkennt CH-IP → 403 Blocked",
+              ],
+              [
+                "Mit VPN im richtigen Land",
+                "Zielserver sieht US-IP des VPN-Servers → Zugriff erlaubt",
+              ],
+            ]}
+          />
+          <p>
+            Streaming-Dienste sperren darum systematisch bekannte VPN-IPs — ein
+            laufendes Katz-und-Maus-Spiel zwischen Anbietern und Plattformen.
+          </p>
+        </ChapterSection>
 
-        <DataTable
-          headers={["Eigenschaft", "OpenVPN", "WireGuard"]}
-          rows={[
-            ["Codegrösse", "~70'000 Zeilen", "~4'000 Zeilen"],
-            ["Geschwindigkeit", "Mittel", "Sehr schnell"],
-            ["Verschlüsselung", "AES-256", "ChaCha20-Poly1305"],
-            ["Reife", "Sehr erprobt (seit 2001)", "Modern (seit 2015)"],
-            ["Mobilgeräte", "Gut", "Ausgezeichnet"],
-          ]}
-        />
-        <p>
-          <strong>Empfehlung:</strong> WireGuard ist heute für die meisten
-          Anwendungsfälle die bessere Wahl.
-        </p>
-      </Section>
+        <ChapterSection
+          title="Split Tunneling"
+          lead="Nicht aller Verkehr muss durch den Tunnel — das ist bequem und zugleich riskant."
+          band
+        >
+          <DataTable
+            headers={["Szenario", "Durch VPN", "Direkt"]}
+            rows={[
+              [
+                "Firmennetzwerk",
+                "Interne Firmenanwendungen",
+                "Normales Browsing",
+              ],
+              ["Streaming", "E-Mail, Banking", "Videodienst (volles Tempo)"],
+              ["Geo-Bypass", "Eine bestimmte App", "Restlicher Datenverkehr"],
+            ]}
+          />
+          <Takeaway>
+            Was am Tunnel vorbeiläuft, sieht der ISP wie zuvor — in
+            Firmenumgebungen eine typische Quelle für Datenlecks.
+          </Takeaway>
+        </ChapterSection>
 
-      <Section>
-        <h2>Geoblocking — und wie VPN es umgeht</h2>
-        <p>
-          Viele Webdienste schränken den Zugang basierend auf dem Standort des
-          Nutzers ein: <strong>Geoblocking</strong>. Der Ziel-Server schaut auf
-          die Absender-IP-Adresse und prüft, aus welchem Land die Anfrage
-          stammt. Kommt sie aus einem gesperrten Land, wird der Zugriff
-          verweigert.
-        </p>
-        <p>
-          Typische Beispiele: Streaming-Dienste mit regional eingeschränkten
-          Inhalten, Nachrichtenwebseiten oder Online-Dienste, die in bestimmten
-          Ländern nicht verfügbar sind.
-        </p>
-        <p>
-          Mit einem VPN-Server im richtigen Land sieht der Ziel-Server nur die
-          IP-Adresse des VPN-Servers — und erlaubt den Zugriff. Wähle im
-          Geoblocking-Modus der Visualisierung oben, was passiert wenn du direkt
-          aus der Schweiz auf einen US-Dienst zugreifst, und was mit einem
-          US-VPN-Server passiert.
-        </p>
-        <DataTable
-          headers={["Situation", "Was passiert"]}
-          rows={[
-            [
-              "Ohne VPN, gesperrtes Land",
-              "Ziel-Server erkennt CH-IP → 403 Blocked",
-            ],
-            [
-              "Mit VPN im richtigen Land",
-              "Ziel-Server sieht US-IP des VPN-Servers → Zugriff erlaubt",
-            ],
-          ]}
-        />
-        <p>
-          <strong>Hinweis:</strong> Viele Streaming-Dienste versuchen aktiv,
-          bekannte VPN-IP-Adressen zu sperren. Es ist ein Katz-und-Maus-Spiel
-          zwischen VPN-Anbietern und Streaming-Plattformen.
-        </p>
-      </Section>
+        <ChapterSection
+          title="VPN und HTTPS"
+          lead="Zwei Schutzschichten gegen zwei verschiedene Probleme."
+        >
+          <DataTable
+            headers={["Schutz gegen …", "HTTPS", "VPN"]}
+            rows={[
+              ["ISP sieht Inhalte", "Ja", "Ja"],
+              ["ISP sieht besuchte Domains", "Nein", "Ja"],
+              ["Mitlauschen im WLAN", "Ja", "Ja"],
+              ["Webseite sieht Ihre IP", "Nein", "Ja"],
+              ["VPN-Anbieter sieht Inhalte", "—", "Nein (dank HTTPS)"],
+            ]}
+          />
+          <Takeaway>
+            Erst zusammen ergibt es ein rundes Bild: Das VPN schützt vor ISP und
+            lokalem Netz, HTTPS schützt die Inhalte sogar vor dem VPN-Anbieter.
+          </Takeaway>
+        </ChapterSection>
 
-      <section>
-        <h2>Split Tunneling — Nicht alles durch den Tunnel</h2>
-        <p>
-          Standardmässig leitet ein VPN <strong>allen</strong> Datenverkehr
-          durch den Tunnel. <strong>Split Tunneling</strong> ermöglicht es, nur
-          bestimmten Datenverkehr durch den VPN-Tunnel zu leiten.
-        </p>
-        <DataTable
-          caption="Einsatzszenarien Split Tunneling"
-          headers={["Szenario", "Durch VPN", "Direkt"]}
-          rows={[
-            ["Firmennetzwerk", "Interne Firmenanwendungen", "Normal-Browsing"],
-            [
-              "Streaming",
-              "E-Mails, Banking",
-              "Netflix (bessere Geschwindigkeit)",
-            ],
-            [
-              "Geo-Bypass",
-              "Spezifische Streaming-App",
-              "Restlicher Datenverkehr",
-            ],
-          ]}
-        />
-        <p>
-          <strong>Sicherheitsrisiko:</strong> Mit Split Tunneling kann
-          nicht-getunnelter Datenverkehr weiterhin vom ISP eingesehen werden. In
-          Unternehmensumgebungen kann das zu Datenlecks führen.
-        </p>
-      </section>
+        <ChapterSection
+          title="Tor — Anonymität durch drei Schichten"
+          lead="Statt einem Server drei zufällige Relais, von denen keines den ganzen Weg kennt."
+          band
+        >
+          <Visual
+            caption="Zwiebel-Routing"
+            note="Die Daten sind dreifach verschlüsselt. Jeder Knoten entfernt genau eine Schicht und kennt nur seinen Vorgänger und Nachfolger — nie Absender und Ziel zugleich."
+            wide
+          >
+            <TorOnion />
+          </Visual>
+          <DataTable
+            headers={["Eigenschaft", "VPN", "Tor"]}
+            rows={[
+              [
+                "Anonymität",
+                "Mittel (Anbieter kennt alles)",
+                "Hoch (kein Knoten kennt alles)",
+              ],
+              ["Geschwindigkeit", "Gut", "Langsam (3 Hops)"],
+              ["Vertrauen nötig in", "VPN-Anbieter", "Niemanden (dezentral)"],
+              [
+                "Geeignet für",
+                "Alltag, Streaming",
+                "Hohe Anonymitätsanforderungen",
+              ],
+              [".onion-Seiten", "Nein", "Ja"],
+            ]}
+          />
+          <p>
+            Grenzen: höhere Latenz, der Exit-Node sieht unverschlüsselten
+            HTTP-Verkehr, und{" "}
+            <Term def="Wiedererkennung anhand von Browser- und Geräteeigenschaften">
+              Fingerprinting
+            </Term>{" "}
+            funktioniert auch über Tor.
+          </p>
+        </ChapterSection>
 
-      <Section>
-        <h2>VPN vs. HTTPS — Zwei verschiedene Schutzschichten</h2>
-        <p>
-          VPN und HTTPS lösen <strong>unterschiedliche Probleme</strong> und
-          ergänzen sich:
-        </p>
-        <DataTable
-          headers={["Schutz gegen…", "HTTPS", "VPN"]}
-          rows={[
-            ["ISP sieht Inhalte", "Ja", "Ja"],
-            ["ISP sieht besuchte Domains", "Nein", "Ja"],
-            ["Mitlauschen im WLAN", "Ja", "Ja"],
-            ["Webseite sieht Ihre IP", "Nein", "Ja"],
-            ["VPN-Anbieter sieht Inhalte", "—", "Nein (bei HTTPS)"],
-          ]}
-        />
-        <p>
-          <strong>Die beste Kombination:</strong> HTTPS + VPN. VPN schützt vor
-          Ihrem ISP und dem lokalen Netz, HTTPS schützt die Inhalte sogar vor
-          dem VPN-Anbieter.
-        </p>
-      </Section>
+        <ChapterSection
+          title="Mythen und Realität"
+          lead="VPN-Werbung verspricht regelmässig mehr, als die Technik leisten kann."
+        >
+          <DataTable
+            headers={["Mythos", "Realität"]}
+            rows={[
+              [
+                "Mit VPN bin ich 100 % anonym",
+                "Der Anbieter kennt Ihre echte IP und alle Anfragen.",
+              ],
+              [
+                "VPN schützt vor Malware",
+                "VPN verschlüsselt die Übertragung, nicht das Gerät.",
+              ],
+              [
+                "Kostenlose VPNs sind gleichwertig",
+                "Oft werden Nutzungsdaten verkauft oder Bandbreite weitervermietet.",
+              ],
+            ]}
+          />
 
-      <section>
-        <h2>Das Tor-Netzwerk — Anonymität durch Zwiebel-Routing</h2>
-        <p>
-          <strong>Tor</strong> (The Onion Router) verfolgt maximale Anonymität.
-          Anstatt einen einzigen VPN-Server zu nutzen, leitet Tor Ihren
-          Datenverkehr durch <strong>drei zufällig ausgewählte Relais</strong>:
-        </p>
-        <TorOnion />
-        <p>
-          <strong>Mehrschichtige Verschlüsselung:</strong> Die Daten werden
-          dreifach verschlüsselt. Jeder Knoten kann nur seine eigene Schicht
-          entschlüsseln. <strong>Kein einzelner Knoten</strong> kennt sowohl den
-          Absender als auch das Ziel.
-        </p>
+          <h3>No-Logs-Policy prüfen</h3>
+          <ul>
+            <li>Unabhängige Audits durch bekannte Sicherheitsfirmen</li>
+            <li>
+              Gerichtsbarkeit: Kann eine Datenherausgabe erzwungen werden?
+            </li>
+            <li>Offener Quellcode des Clients</li>
+          </ul>
+        </ChapterSection>
 
-        <DataTable
-          headers={["Eigenschaft", "VPN", "Tor"]}
-          rows={[
-            [
-              "Anonymität",
-              "Mittel (VPN-Anbieter kennt alles)",
-              "Hoch (kein Knoten kennt alles)",
-            ],
-            ["Geschwindigkeit", "Gut", "Langsam (3 Hops)"],
-            ["Vertrauen benötigt", "VPN-Anbieter", "Niemanden (dezentral)"],
-            [
-              "Geeignet für",
-              "Alltag, Streaming",
-              "Hohe Anonymitätsanforderungen",
-            ],
-            [".onion-Seiten", "Nein", "Ja"],
-          ]}
-        />
-        <p>
-          <strong>Grenzen von Tor:</strong> Geschwindigkeit (3 Hops = höhere
-          Latenz), Exit-Node sieht unverschlüsselten HTTP-Datenverkehr, Browser-
-          Fingerprinting kann trotzdem zur Identifizierung führen.
-        </p>
-      </section>
-
-      <Section>
-        <h2>Grenzen von VPN — Mythen vs. Realität</h2>
-        <DataTable
-          headers={["Mythos", "Realität"]}
-          rows={[
-            [
-              '"Mit VPN bin ich 100% anonym"',
-              "Falsch. Der VPN-Anbieter kennt Ihre echte IP und alle Ihre Anfragen.",
-            ],
-            [
-              '"VPN schützt vor Malware"',
-              "Falsch. VPN verschlüsselt nur die Übertragung, schützt nicht das Gerät.",
-            ],
-            [
-              '"Kostenlose VPNs sind gleichwertig"',
-              "Falsch. Oft werden Nutzungsdaten verkauft oder Bandbreite weitervermittelt.",
-            ],
-          ]}
-        />
-
-        <h3>No-Logs-Policy</h3>
-        <p>
-          Viele VPN-Anbieter werben mit &ldquo;No-Logs-Policy&rdquo;. Achten Sie
-          auf:
-        </p>
-        <ul>
-          <li>
-            <strong>Unabhängige Audits</strong> durch bekannte Sicherheitsfirmen
-          </li>
-          <li>
-            <strong>Gerichtsbarkeit:</strong> Ist der Anbieter in einem Land,
-            das keine Datenherausgabe erzwingen kann?
-          </li>
-          <li>
-            <strong>Open-Source-Code:</strong> Ist der Client-Code öffentlich
-            einsehbar?
-          </li>
-        </ul>
-      </Section>
-
-      <section>
-        <h2>Zusammenfassung</h2>
-        <p>
-          Ein VPN erstellt einen verschlüsselten Tunnel durch Enkapsulierung und
-          Verschlüsselung von Paketen — Hin- <em>und</em> Rückweg.{" "}
-          <strong>WireGuard</strong> ist das moderne, schlanke Protokoll der
-          Wahl; <strong>OpenVPN</strong> ist erprobt und weit kompatibel.{" "}
-          <strong>Geoblocking</strong> lässt sich umgehen, weil der Ziel-Server
-          nur die IP des VPN-Servers sieht. <strong>Split Tunneling</strong>{" "}
-          ermöglicht selektives Routing, birgt aber Sicherheitsrisiken. Das{" "}
-          <strong>Tor-Netzwerk</strong> bietet durch Mehrschicht-Verschlüsselung
-          über drei Knoten deutlich höhere Anonymität auf Kosten der
-          Geschwindigkeit. Kein VPN garantiert vollständige Anonymität — es
-          verschiebt das Vertrauensproblem nur vom ISP zum VPN-Anbieter.
-        </p>
-      </section>
+        <ChapterSection title="Zusammenfassung">
+          <DataTable
+            headers={["Begriff", "Kern in einem Satz"]}
+            rows={[
+              ["Tunnel", "Paket im Paket, Inhalt verschlüsselt"],
+              ["WireGuard", "Schlank, schnell, modern — heute erste Wahl"],
+              ["Geoblocking", "Der Zielserver sieht nur die VPN-IP"],
+              ["Split Tunneling", "Selektives Routing mit Leck-Risiko"],
+              ["Tor", "Drei Hops, hohe Anonymität, geringes Tempo"],
+              ["Grenze", "Vertrauen wandert vom ISP zum VPN-Anbieter"],
+            ]}
+          />
+        </ChapterSection>
+      </Chapter>
     </>
   );
 }

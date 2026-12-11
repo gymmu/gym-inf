@@ -1,0 +1,4 @@
+/* Rahmen einer Kapitelseite — die Abschnitte bringen ihr eigenes Raster mit. */
+.chapter {
+  text-align: left;
+}

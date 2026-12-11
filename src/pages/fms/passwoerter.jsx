@@ -1,23 +1,42 @@
+import {
+  Card,
+  Cards,
+  Chapter,
+  ChapterHero,
+  ChapterSection,
+  Takeaway,
+  Term,
+  Visual,
+} from "@components/chapter";
 import HashedPasswordDatabase from "@components/HashedPasswordDatabase";
 import LearningGoals from "@components/LearningGoals";
 import PlainPasswordDatabase from "@components/PlainPasswordDatabase";
 import RainbowTable from "@components/RainbowTable";
 import SaltedPasswordDatabase from "@components/SaltedPasswordDatabase";
-import Section from "@components/Section";
+
+// YouTube-ID des Erklärvideos zu diesem Kapitel.
+// Solange sie leer ist, zeigt der Hero einen Platzhalter.
+const VIDEO_ID = "";
 
 export default function Passwoerter() {
   return (
     <>
-      <h1>Passwörter</h1>
-      <p>
-        Dass ein sicherer Umgang mit Passwörtern wichtig ist, und dass welche
-        Sicherheitsmassnahmen gut sind, sollte relativ offensichtlich sein. Das
-        Problem dabei ist aber immer, es ist mühsam so viele unterschiedliche
-        und auch sichere Passwörter zu kennen. Wir können uns hier leider nicht
-        anschauen wie man sowas besser oder einfacher machen kann. Was wir uns
-        aber anschauen können, ist wie denn Passwörter überhaupt gespeichert
-        werden, und was denn ein Passwort sicher macht.
-      </p>
+      <ChapterHero
+        kicker="Netzhafen · Passwortfestung"
+        title="Passwörter"
+        lead="Ein Onlinedienst muss Ihr Passwort prüfen können — kennen muss er es nicht. Wie das geht, warum kurze Passwörter trotzdem fallen und was ein «Salz» damit zu tun hat."
+        videoId={VIDEO_ID}
+        videoTitle="Passwörter"
+        topics={[
+          "Speicherung",
+          "Hashing",
+          "Brute-Force",
+          "Rainbow-Tables",
+          "Salt",
+          "Phishing",
+        ]}
+      />
+
       <LearningGoals>
         <ul>
           <li>
@@ -32,209 +51,219 @@ export default function Passwoerter() {
           <li>Sie kennen Massnahmen um gegen Rainbow-Tables vorzugehen.</li>
         </ul>
       </LearningGoals>
-      <section>
-        <h2>Wie werden Passwörter gespeichert</h2>
-        <p>
-          Haben Sie sich schon einmal überlegt was eigentlich passiert wenn Sie
-          Ihr Passwort bei einem Onlinedienst angeben? Verwenden Sie für jeden
-          Dienst ein anderes Passwort? Falls nicht, weshalb nicht? Erscheint es
-          Ihnen nicht unlogisch, dass Sie für Meta das Passwort zu Ihrem
-          Google-Account geben und umgekehrt?
-        </p>
-        <p>
-          Damit Ihr Passwort verifiziert werden kann, muss Ihr Passwort ja
-          irgendwo gespeichert sein. Vielleicht ist Ihr Passwort ja
-          verschlüsselt, dass bedeutet aber trotzdem, dass der Onlinedienst Ihr
-          Passwort kennt, denn er könnte es ja entschlüsseln. Diese Überlegung
-          stellt uns vor ein riesiges Vertrauensproblem im Internet. Und alleine
-          diese Überlegung sollte Ihnen klar machen, dass Sie pro Dienst ein
-          unterschiedliches Passwort verwenden sollten.
-        </p>
-        <PlainPasswordDatabase />
-        <p>
-          Zum Glück gibt es aber spezielle "Verschlüsselungsverfahren" die nur
-          in eine Richtung funktionieren. Diese Verfahren nennt man "Hashing".
-        </p>
-      </section>
-      <Section>
-        <h2>Hashing</h2>
-        <p>
-          Ein Hashing-Verfahren können Sie sich wie eine Verschlüsselung ohne
-          Entschlüsselung vorstellen. Aber wozu ist so etwas gut? Das ist ganz
-          einfach, sie können das Ergebnis von einem Hashing-Verfahren
-          verwenden, um auf den korrekten Inhalt zu testen.
-        </p>
-        <p>
-          Wie bereits bei der Verschlüsselung, ist es wichtig dass die
-          Ergebnisse nach der Verschlüsselung eindeutig sind. Diese
-          Eindeutigkeit können wir verwenden um zu testen ob die Eingabe
-          identisch ist. Genau das brauchen wir für Passwörter. Hier ist es
-          nicht wichtig das Passwort zu kennen, wir müssen nur testen können, ob
-          das richtige Passwort eingegeben wurde. Am besten wir schauen uns ein
-          Beispiel an, dann sollte alles viel klarer werden.
-        </p>
-        <HashedPasswordDatabase />
-        <p>
-          Ein Online-Dienstanbieter, speichert also nur den Hash zu Ihrem
-          Passwort. Wenn dann eine Login-Anfrage von Ihnen kommt, wird Ihr
-          Passwort direkt gehashed und mit dem Eintrag in der Datenbank
-          verglichen. So kann einfach getestet werden, ob Sie das richtige
-          Passwort kennen, ohne dass der Dienstanbieter Ihr eigentliches
-          Passwort jemals gesehen hat. Das ist für unser Gewissen super gut,
-          denn so müssen wir uns nicht darum kümmern was der Dienstanbieter mit
-          diesem Passwort macht.
-        </p>
-      </Section>
-      <section>
-        <h2>Passwort Hacking</h2>
-        <p>
-          Wie Sie aber sicher schon erraten haben, ist das Hacken von
-          Passwörtern sehr lukrativ. Hacker haben also sicher bereits einen Weg
-          gesucht wie man diese Hashes umgehen kann. Und tatsächlich kann man
-          das auch sehr einfach. Das ganze funktioniert mit einer einfachen
-          <em>Brute-Force</em>-Attacke, wie wir das schon von der
-          Verschlüsselung kennen. Wir versuchen also einfach das Passwort zu
-          raten, denn wir können ja systematisch alle möglichen Passwörter
-          durchgehen und jeweils den Hash prüfen.
-        </p>
-        <p>
-          Von diesem Verfahren gibt es noch eine verbesserte Variante, denn man
-          kann sich ganz einfach das Resultat auch speichern, dann werden diese
-          Hash-Funktionen quasi umkehrbar, denn Sie können einfach die Hashes in
-          der Datenbank suchen. Dieses Verfahren nennt man Rainbow-Tables.
-        </p>
-        <RainbowTable />
-      </section>
-      <Section>
-        <h2>Rainbow-Tables</h2>
-        <p>
-          Eine Rainbow-Table ist im Prinzip etwas ganz einfaches. Es ist einfach
-          nur eine Datenbank, in der alle bekannten Passwörter mit deren Hashes
-          gespeichert werden. Einen Grundstock kann man ganz einfach selber
-          schnell erzeugen, denn wir könnten alle möglichen Passwörter bis zur
-          Länge 8 einfach generieren und deren Hashes berechnen lassen. Diese
-          Resultate speichert man dann in einer Datenbank, und kann das auch mit
-          anderen Teilen.
-        </p>
-        <p>
-          Der Online-Dienst{" "}
-          <a href="https://haveibeenpwned.com/">Have I Been Pwned</a> kann Ihnen
-          anzeigen ob Ihre Passwörter in einer bekannten Rainbow-Table
-          vorkommen, da können Sie das also schnell prüfen, und nötigenfalls
-          Ihre Passwörter gleich ändern.
-        </p>
-        <p>
-          Gegen schwache / kurze Passwörter ist eine solche Attacke sehr
-          effektiv, denn wir können kurze Passwörter sehr schnell erzeugen und
-          auch deren Hashes, so können wir unglaublich schnell testen was das
-          eigentliche Passwort ist. Passwörter mit beliebigen Zeichen aber nur
-          bis zu einer Länge von 6 Zeichen, können mit einem herkömmlichen
-          Laptop in ca. 10 Minuten geknackt werden, und dafür wurden noch nicht
-          einmal alle Kerne im Prozessor verwendet. Mit Zugriff zu mehreren
-          starken GPUs, können kurze Passwörter sehr schnell geknackt werden,
-          bzw man kann systematisch ganze Rainbow-Tables erzeugen und diese mit
-          anderen Hackern teilen.
-        </p>
-        <p>
-          Sie sehen also dass diese mühsamen Richtlinien über die Länge und
-          Komplexität Ihres Passwortes durchaus ernst zu nehmen sind, denn
-          ansonsten kann Ihr Passwort ganz schnell und einfach geknackt werden.
-        </p>
-        <h2>Schutz vor Rainbow-Tables</h2>
-        <p>
-          So wie das hier klingt, ist es nur eine Frage der Zeit bis alle
-          Passwörter bis zu einer gewissen Länge geknackt sind, und man diese in
-          einer Rainbow-Table finden kann. Zum Glück ist das nicht ganz so
-          einfach wie es hier klingt, denn es gibt den einfachen Trick das
-          Passwort zu <em>salzen</em>. Hier wird an einer bestimmten Position im
-          Passwort ein zufälliger Text angehängt, und dann wird davon der Hash
-          genommen und gespeichert. Auf diese Art wird eigentlich nur Ihr
-          Passwort künstlich länger gemacht, so kann der Hash der gespeichert
-          ist, nicht mehr in einer Rainbow-Table auftreten, und Ihr Passwort ist
-          sicher. Oftmals werden für zusätzliche Sicherheit mehrere Runden des
-          Hashes durchgeführt, oder es können auch mehrere Salze angewendet
-          werden. Das Ziel dabei ist immer möglichst langwierige Arbeit für den
-          Hacker zu machen, so dass er nicht mehrere Konten mit nur einem
-          Aufwand knacken kann, sondern nur eines, und auch dieses nur mit
-          unglaublich viel Aufwand. So lohnt es sich für einen Angreifer schnell
-          nicht mehr, also müssen andere Arten des Passwort-Knackens erfunden
-          werden.
-        </p>
-        <SaltedPasswordDatabase />
-      </Section>
-      <section>
-        <h2>Phishing</h2>
-        <p>
-          Wie Sie gesehen haben, sind Passwörter sehr schwer zu knacken,{" "}
-          <em>wenn</em> die richtigen Methoden angewendet werden. Da ein Hacker
-          aber oft ein Passwort braucht um Zugang zu einem System zu bekommen,
-          braucht es andere Methoden, um an Passwörter zu kommen. Sehr häufig
-          wird dann <strong>social hacking</strong> verwendet. Hier geht es
-          darum von einer Person das Passwort direkt zu erhalten. Die
-          beliebteste Methode hier ist das <strong>Phishing</strong>.
-        </p>
-        <p>
-          Beim <strong>Phishing</strong> werden sehr oft E-Mails versendet, mit
-          der Aufforderung sich irgendwo einzuloggen. Was dann eigentlich
-          passiert, ist das man sein Passwort und seine E-Mailadresse, oftmals
-          noch den Benutzernamen an den Hacker direkt verschickt. So kann ein
-          Hacker versuchen sich überall mit Ihren Zugangsdaten einzuloggen.
-          Sollte er Zugriff auf Ihren Haupt-E-Mail-Account bekommen, ist das
-          absolut verheerend, dann so kann er die Passwörter von all Ihren
-          Accounts einfach zurücksetzen. Deshalb sollten Sie Ihren
-          Haupt-E-Mail-Account so gut wie möglich schützen, am besten mit
-          2-Faktor-Authentifizierung.
-        </p>
-        <p>
-          Dank modernen KIs wird es immer wie schwieriger einen Phishing-Angriff
-          zu erkennen. Die E-Mails können in guter Sprache verfasst werden, und
-          die Webseite auf der Sie sich einloggen sieht aus wie das Original.
-          Somit ist es also wichtig dass Sie immer prüfen wo Sie ein Link
-          hinführt, ob dieser <strong>HTTPS</strong> aktiviert hat und auch ob
-          die E-Mail von einer vertrauenswürdigen Adresse kommt.
-        </p>
-      </section>
-      <Section>
-        <h2>Passwort-Manager</h2>
-        <p>
-          Es ist schwierig sich so viele Passwörter zu merken und dann auch für
-          jeden Account ein starkes Passwort zu haben, hier können Sie
-          Passwort-Manager verwenden. Diese tippen die Passwörter automatisch
-          für Sie ein, und Sie müssen sich die Passwörter nicht merken. So
-          können Sie für jeden Account ein eigenes starkes Passwort machen.
-          Falls der Passwort-Manager einmal nicht funktionieren sollte, können
-          Sie das Passwort ja auch zurücksetzen lassen, und trotzdem Zugriff zum
-          Dienst bekommen. So müssen Sie sich nur noch ganz wenige Passwörter
-          merken können, und zwar:
-        </p>
-        <ul>
-          <li>Passwort-Manager</li>
-          <li>Haupt-E-Mail-Account</li>
-          <li>Passwort für Ihren Computer</li>
-          <li>Passwort zum Schulnetz</li>
-          <li>Passwort für Ihr Smartphone</li>
-        </ul>
-        <p>
-          Diese Liste kann natürlich variieren, vielleicht haben Sie noch mehr
-          wichtige Dinge zu denen Sie Zugriff ohne Passwort-Manager brauchen,
-          oder Sie haben den Zugriff zum Smartphone oder Computer nur über
-          biometrische Sensoren ermöglicht.
-        </p>
-        <h3>Gefahren eines Passwort-Managers</h3>
-        <p>
-          Das Problem bei einem Passwort-Manager ist die Verschlüsselung. Hier
-          können die Passwörter nicht gehashed gespeichert werden, da man die
-          Passwörter ja entschlüsseln und eintippen können muss. Und immer wenn
-          es Verschlüsselung gibt, ist es potenziell möglich diese zu knacken,
-          oder den Dienst so auszunutzen, das er ein Passwort eintippt. Alles
-          was es für uns komfortabler macht, mit der digitalen Welt umzugehen,
-          ist meistens ein direktes Sicherheitsrisiko. Für Hacker ist es
-          natürlich auch Interessant einen Dienst wie einen grossen
-          Online-Passwort-Manager zu hacken, denn damit bekommen Sie direkt fast
-          überall Zugriff. Das sollten Sie also alles bedenken wenn Sie einen
-          Passwort-Manager auswählen.
-        </p>
-      </Section>
+
+      <Chapter>
+        <ChapterSection
+          title="Wie werden Passwörter gespeichert?"
+          lead="Damit ein Dienst Ihr Passwort prüfen kann, muss etwas gespeichert sein. Die Frage ist nur: was genau?"
+        >
+          <p>
+            Verwenden Sie für jeden Dienst ein anderes Passwort? Falls nicht:
+            Weshalb nicht? Erscheint es Ihnen nicht unlogisch, einem beliebigen
+            Anbieter das Passwort Ihres Google-Accounts zu geben?
+          </p>
+          <p>
+            Wird das Passwort im Klartext oder verschlüsselt gespeichert, kennt
+            der Anbieter es — verschlüsselte Daten kann er ja wieder
+            entschlüsseln. Das ist ein Vertrauensproblem, und allein deshalb
+            gehört zu jedem Dienst ein eigenes Passwort.
+          </p>
+
+          <Visual
+            caption="Passwörter im Klartext"
+            note="Wer diese Datenbank in die Hände bekommt, hat sofort alle Zugangsdaten — und kann sie bei anderen Diensten gleich weiterverwenden."
+            wide
+          >
+            <PlainPasswordDatabase />
+          </Visual>
+
+          <Takeaway>
+            Ein Dienst muss nur prüfen können, ob das Passwort stimmt. Kennen
+            muss er es nie.
+          </Takeaway>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Hashing"
+          lead="Eine Verschlüsselung ohne Entschlüsselung: Aus dem Ergebnis lässt sich der Inhalt nicht zurückrechnen."
+          band
+        >
+          <Cards min={16}>
+            <Card title="Verschlüsselung" tag="umkehrbar">
+              Mit dem Schlüssel kommt man vom Geheimtext zurück zum Klartext.
+              Nötig überall dort, wo der Inhalt später gelesen werden muss.
+            </Card>
+            <Card title="Hashing" tag="einweg">
+              Aus dem Hash führt kein Weg zurück. Gleiche Eingabe ergibt aber
+              immer den gleichen Hash — damit lässt sich prüfen, ohne zu kennen.
+            </Card>
+          </Cards>
+
+          <Visual
+            caption="Passwörter als Hash gespeichert"
+            note="Beim Login wird das eingegebene Passwort gehasht und mit dem Eintrag verglichen. Stimmen die Hashes überein, war das Passwort richtig — der Anbieter hat es trotzdem nie gesehen."
+            wide
+          >
+            <HashedPasswordDatabase />
+          </Visual>
+
+          <Takeaway>
+            Gespeichert wird nicht das Passwort, sondern sein Fingerabdruck.
+          </Takeaway>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Passwort-Hacking"
+          lead="Hashes sind nicht umkehrbar — aber man kann sie einfach für alle möglichen Passwörter im Voraus berechnen."
+        >
+          <p>
+            Der Angriff ist derselbe wie bei der Verschlüsselung: eine{" "}
+            <Term def="Systematisches Durchprobieren aller Möglichkeiten">
+              Brute-Force-Attacke
+            </Term>
+            . Der Angreifer probiert alle möglichen Passwörter durch, hasht sie
+            und vergleicht das Ergebnis mit der Datenbank.
+          </p>
+          <p>
+            Noch effizienter wird es, wenn er die Ergebnisse speichert: Dann
+            muss er nur noch den Hash in seiner Liste nachschlagen. Solche
+            Listen heissen <strong>Rainbow-Tables</strong>.
+          </p>
+
+          <Visual
+            caption="Nachschlagen statt rechnen"
+            note="Steht der Hash in der Tabelle, ist das Passwort bekannt — unabhängig davon, wie «unumkehrbar» die Hash-Funktion ist."
+            wide
+          >
+            <RainbowTable />
+          </Visual>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Rainbow-Tables"
+          lead="Eine Datenbank aus bekannten Passwörtern und deren Hashes — einmal erzeugt, beliebig oft verwendbar."
+          band
+        >
+          <p>
+            Einen Grundstock erzeugt man leicht selbst: alle Passwörter bis
+            Länge 8 generieren, hashen, speichern — und mit anderen teilen.
+            Passwörter mit beliebigen Zeichen, aber höchstens 6 Zeichen Länge,
+            knackt ein gewöhnlicher Laptop in etwa 10 Minuten, ohne auch nur
+            alle Prozessorkerne zu nutzen. Mit mehreren starken GPUs geht es um
+            Grössenordnungen schneller.
+          </p>
+          <p>
+            Der Dienst{" "}
+            <a href="https://haveibeenpwned.com/">Have I Been Pwned</a> zeigt
+            Ihnen, ob Ihre Zugangsdaten in bekannten Datenlecks vorkommen.
+          </p>
+
+          <Takeaway>
+            Die lästigen Richtlinien zu Länge und Komplexität sind kein Schikane
+            — sie sind der Grund, warum Ihr Passwort nicht schon in einer
+            Tabelle steht.
+          </Takeaway>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Schutz vor Rainbow-Tables"
+          lead="Ein zufälliger Zusatz im Passwort macht jede vorberechnete Tabelle wertlos."
+        >
+          <p>
+            Beim <strong>Salzen</strong> wird vor dem Hashen ein zufälliger Text
+            an das Passwort angehängt. Der gespeicherte Hash kommt dadurch in
+            keiner Rainbow-Table mehr vor — das Passwort wird künstlich länger
+            und für jeden Benutzer einzigartig.
+          </p>
+          <p>
+            Zusätzlich werden oft mehrere Runden gehasht oder mehrere Salze
+            verwendet. Ziel ist immer dasselbe: Der Angreifer soll jeden Account
+            einzeln und mit hohem Aufwand angreifen müssen, statt alle auf
+            einmal.
+          </p>
+
+          <Visual
+            caption="Gesalzene Passwörter"
+            note="Gleiches Passwort, unterschiedliches Salz — und damit völlig verschiedene Hashes. Ein einmal geknacktes Passwort hilft bei keinem zweiten Konto."
+            wide
+          >
+            <SaltedPasswordDatabase />
+          </Visual>
+
+          <Takeaway>
+            Salz macht den Angriff nicht unmöglich, aber so teuer, dass er sich
+            nicht mehr lohnt.
+          </Takeaway>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Phishing"
+          lead="Wenn das Knacken zu teuer wird, fragt der Angreifer einfach nach dem Passwort."
+          band
+        >
+          <p>
+            Beim <strong>Phishing</strong> kommt eine E-Mail mit der
+            Aufforderung, sich irgendwo einzuloggen. Wer das tut, schickt
+            Benutzername und Passwort direkt an den Angreifer. Besonders
+            verheerend ist der Zugriff auf den Haupt-E-Mail-Account: Damit
+            lassen sich die Passwörter aller anderen Dienste zurücksetzen.
+          </p>
+
+          <Cards min={16}>
+            <Card title="Link prüfen">
+              Wohin führt der Link wirklich? Die Adresse im Browser zählt, nicht
+              der Text in der E-Mail.
+            </Card>
+            <Card title="HTTPS prüfen">
+              Ohne Schloss in der Adressleiste gehört dort nie ein Passwort
+              hinein.
+            </Card>
+            <Card title="Absender prüfen">
+              Dank KI sind Phishing-Mails sprachlich einwandfrei und die
+              Webseiten sehen aus wie das Original — die Absenderadresse bleibt
+              ein Hinweis.
+            </Card>
+            <Card title="2-Faktor" tag="empfohlen">
+              Schützen Sie mindestens den Haupt-E-Mail-Account mit
+              Zwei-Faktor-Authentifizierung.
+            </Card>
+          </Cards>
+        </ChapterSection>
+
+        <ChapterSection
+          title="Passwort-Manager"
+          lead="Für jeden Dienst ein starkes, eigenes Passwort — merken muss man sich nur noch eine Handvoll."
+        >
+          <p>
+            Ein Passwort-Manager speichert und tippt die Passwörter für Sie ein.
+            Merken müssen Sie sich nur noch wenige Passwörter:
+          </p>
+          <ul>
+            <li>Passwort-Manager</li>
+            <li>Haupt-E-Mail-Account</li>
+            <li>Passwort für Ihren Computer</li>
+            <li>Passwort zum Schulnetz</li>
+            <li>Passwort für Ihr Smartphone</li>
+          </ul>
+          <p>
+            Diese Liste kann variieren — etwa wenn Computer oder Smartphone über
+            biometrische Sensoren entsperrt werden.
+          </p>
+
+          <h3>Gefahren eines Passwort-Managers</h3>
+          <p>
+            Ein Passwort-Manager muss die Passwörter wieder entschlüsseln
+            können, sie sind dort also <strong>nicht</strong> gehasht. Und was
+            verschlüsselt ist, kann grundsätzlich geknackt werden. Ein grosser
+            Online-Passwort-Manager ist für Angreifer entsprechend lohnend.
+          </p>
+
+          <Takeaway>
+            Was den Umgang mit der digitalen Welt bequemer macht, ist fast immer
+            auch ein Sicherheitsrisiko — das gilt es bewusst abzuwägen.
+          </Takeaway>
+        </ChapterSection>
+      </Chapter>
     </>
   );
 }
