@@ -302,14 +302,8 @@
   list-style: none;
 }
 
-/* Die globale Nummerierung (main section ol > li::before) stört hier —
-   die Wegstücke tragen ihre eigene Nummer. */
 .steps > li {
   padding-left: 0;
-}
-
-.steps > li::before {
-  content: none;
 }
 
 .step,

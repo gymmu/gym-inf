@@ -22,7 +22,7 @@ export default function Passwoerter() {
   return (
     <>
       <ChapterHero
-        kicker="Netzhafen · Passwortfestung"
+        kicker="Netzhafen · Lektion 6 · Passwortfestung"
         title="Passwörter"
         lead="Ein Onlinedienst muss Ihr Passwort prüfen können — kennen muss er es nicht. Wie das geht, warum kurze Passwörter trotzdem fallen und was ein «Salz» damit zu tun hat."
         videoId={VIDEO_ID}

@@ -1,0 +1,166 @@
+{
+  "title": "Quiz: HTTP und HTTPS",
+  "description": "Testen Sie Ihr Wissen über HTTP, HTTPS, das Vorhängeschloss und die Gefahren in öffentlichen WLANs.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "true-false",
+      "question": "Alle Daten im Internet werden standardmässig verschlüsselt übertragen.",
+      "answers": [
+        {
+          "text": "Wahr",
+          "correct": false
+        },
+        {
+          "text": "Falsch",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "question": "Was bedeutet das 'S' in HTTPS?",
+      "answers": [
+        {
+          "text": "Server",
+          "correct": false
+        },
+        {
+          "text": "Secure",
+          "correct": true
+        },
+        {
+          "text": "Speed",
+          "correct": false
+        },
+        {
+          "text": "System",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "true-false",
+      "question": "Mit HTTPS kann der ISP sehen, was Sie auf einer Webseite genau tun.",
+      "answers": [
+        {
+          "text": "Wahr",
+          "correct": false
+        },
+        {
+          "text": "Falsch",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple-choice",
+      "question": "Wie erkennen Sie eine sichere HTTPS-Verbindung im Browser?",
+      "answers": [
+        {
+          "text": "An der grünen Adressleiste",
+          "correct": false
+        },
+        {
+          "text": "Am Vorhängeschloss-Symbol in der Adresszeile",
+          "correct": true
+        },
+        {
+          "text": "An der Geschwindigkeit der Webseite",
+          "correct": false
+        },
+        {
+          "text": "Am Logo der Webseite",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple-choice",
+      "question": "Wann sollten Sie besonders auf HTTPS achten?",
+      "answers": [
+        {
+          "text": "Nur beim Online-Banking",
+          "correct": false
+        },
+        {
+          "text": "Beim Einloggen und bei sensiblen Daten",
+          "correct": true
+        },
+        {
+          "text": "Nur auf unsicheren Webseiten",
+          "correct": false
+        },
+        {
+          "text": "Nie, HTTP ist auch sicher",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "true-false",
+      "question": "In öffentlichen WLANs können andere Personen Ihren Datenverkehr abfangen.",
+      "answers": [
+        {
+          "text": "Wahr",
+          "correct": true
+        },
+        {
+          "text": "Falsch",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Was passiert bei einem HTTP-Request?",
+      "answers": [
+        {
+          "text": "Der Browser fragt eine Ressource beim Server an, der Server antwortet mit einer Response",
+          "correct": true
+        },
+        {
+          "text": "Der Server fragt beim Browser nach dem Passwort",
+          "correct": false
+        },
+        {
+          "text": "Der Router verschlüsselt die Daten für den Browser",
+          "correct": false
+        },
+        {
+          "text": "Der ISP leitet die Anfrage an eine Zertifizierungsstelle weiter",
+          "correct": false
+        }
+      ],
+      "id": "q7"
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Was bleibt auch bei HTTPS für den Internet-Anbieter sichtbar?",
+      "answers": [
+        {
+          "text": "Mit welcher Webseite (Domain) Sie verbunden sind",
+          "correct": true
+        },
+        {
+          "text": "Ihr eingegebenes Passwort",
+          "correct": false
+        },
+        {
+          "text": "Der Inhalt der angezeigten Seite",
+          "correct": false
+        },
+        {
+          "text": "Gar nichts",
+          "correct": false
+        }
+      ],
+      "id": "q8"
+    }
+  ]
+}

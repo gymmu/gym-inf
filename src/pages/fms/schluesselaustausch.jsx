@@ -21,7 +21,7 @@ export default function Schluesselaustausch() {
   return (
     <>
       <ChapterHero
-        kicker="Netzhafen · Schlüsselbrücke"
+        kicker="Netzhafen · Lektion 5 · Schlüsselbrücke"
         title="Schlüsselaustausch"
         lead="Verschlüsseln können wir — aber woher kommt der gemeinsame Schlüssel, wenn die Leitung dazwischen offen ist? Diffie-Hellman löst dieses Problem, ohne den Schlüssel je zu übertragen."
         videoId={VIDEO_ID}

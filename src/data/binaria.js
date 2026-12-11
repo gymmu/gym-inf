@@ -266,22 +266,13 @@ export const binariaWorlds = [
         id: "internet",
         name: "Datenmeer",
         icon: "🌊",
-        chapters: [{ title: "Internet", path: "/fms/internet" }],
-      },
-      {
-        id: "karte",
-        name: "Kartenhaus",
-        icon: "🧭",
         chapters: [
+          {
+            title: "Das Internet",
+            navTitle: "1 · Das Internet",
+            path: "/fms/internet",
+          },
           { title: "Karte des Internets", path: "/fms/internet-karte" },
-        ],
-      },
-      {
-        id: "internet-quiz",
-        name: "Prüfstation",
-        icon: "❓",
-        type: "quiz",
-        chapters: [
           {
             title: "Quiz: Internet",
             navTitle: "❓ Quiz: Internet",
@@ -290,11 +281,28 @@ export const binariaWorlds = [
         ],
       },
       {
+        id: "postkartenbucht",
+        name: "Postkartenbucht",
+        icon: "📬",
+        chapters: [
+          {
+            title: "HTTP und HTTPS",
+            navTitle: "2 · HTTP und HTTPS",
+            path: "/fms/https",
+          },
+          {
+            title: "Quiz: HTTP und HTTPS",
+            navTitle: "❓ Quiz: HTTP und HTTPS",
+            path: "/fms/https-quiz",
+          },
+        ],
+      },
+      {
         id: "tunnel",
         name: "VPN-Tunnel",
         icon: "🚇",
         chapters: [
-          { title: "VPN", path: "/fms/vpn" },
+          { title: "VPN", navTitle: "3 · VPN", path: "/fms/vpn" },
           {
             title: "Quiz: VPN",
             navTitle: "❓ Quiz: VPN",
@@ -306,14 +314,29 @@ export const binariaWorlds = [
         id: "geheimkammer",
         name: "Geheimkammer",
         icon: "🔐",
-        chapters: [{ title: "Verschlüsselung", path: "/fms/verschluesselung" }],
+        chapters: [
+          {
+            title: "Verschlüsselung",
+            navTitle: "4 · Verschlüsselung",
+            path: "/fms/verschluesselung",
+          },
+        ],
       },
       {
         id: "schluesselbruecke",
         name: "Schlüsselbrücke",
         icon: "🗝️",
         chapters: [
-          { title: "Schlüsselaustausch", path: "/fms/schluesselaustausch" },
+          {
+            title: "Schlüsselaustausch",
+            navTitle: "5 · Schlüsselaustausch",
+            path: "/fms/schluesselaustausch",
+          },
+          {
+            title: "Quiz: Verschlüsselung",
+            navTitle: "❓ Quiz: Verschlüsselung",
+            path: "/fms/verschluesselung-quiz",
+          },
         ],
       },
       {
@@ -324,7 +347,7 @@ export const binariaWorlds = [
         chapters: [
           {
             title: "Passwörter",
-            navTitle: "🛡️ Passwortfestung",
+            navTitle: "6 · 🛡️ Passwortfestung",
             path: "/fms/passwoerter",
           },
         ],

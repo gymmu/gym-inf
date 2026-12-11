@@ -24,7 +24,7 @@ export default function FmsVerschluesselung() {
   return (
     <>
       <ChapterHero
-        kicker="Netzhafen · Geheimkammer"
+        kicker="Netzhafen · Lektion 4 · Geheimkammer"
         title="Verschlüsselung"
         lead="Daten im Internet reisen wie Postkarten: Jede Station unterwegs kann mitlesen. Verschlüsselung macht aus der Postkarte einen verschlossenen Brief — und entscheidend dafür ist nur eines: die Grösse des Schlüsselraums."
         videoId={VIDEO_ID}

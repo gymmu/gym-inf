@@ -247,7 +247,7 @@
   line-height: 1.5;
 }
 
-/* ── Lists — override global counter styles ──────────── */
+/* ── Lists ───────────────────────────────────────────── */
 .container :global(.reveal ul),
 .container :global(.reveal ol),
 .fullscreenDeck :global(.reveal ul),
@@ -255,7 +255,6 @@
   display: block;
   margin-left: 1.3em;
   list-style: revert;
-  counter-reset: none;
   padding: 0;
 }
 
@@ -268,11 +267,9 @@
   position: static;
 }
 
-/* Reset the global counter pseudo-element on ol > li */
 .container :global(.reveal ol),
 .fullscreenDeck :global(.reveal ol) {
   list-style-type: decimal;
-  counter-reset: none;
 }
 
 .container :global(.reveal ol li),
@@ -282,13 +279,6 @@
   margin-bottom: 0.3em;
   padding-left: 0;
   position: static;
-}
-
-/* Explicitly kill the ::before counter pseudo-element injected by index.css */
-.container :global(.reveal ol li::before),
-.fullscreenDeck :global(.reveal ol li::before) {
-  content: none !important;
-  display: none !important;
 }
 
 /* ── Slide sections ──────────────────────────────────── */

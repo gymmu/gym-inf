@@ -108,14 +108,16 @@ const Path = lazy(() => import("@components/Path.jsx"));
 const Excel = lazy(() => import("@pages/fms/excel.mdx"));
 const ExcelSpielplan = lazy(() => import("@pages/fms/excel-spielplan.mdx"));
 const FmsHTML = lazy(() => import("@pages/fms/html.mdx"));
-const FmsInternet = lazy(() => import("@pages/fms/internet.mdx"));
+const FmsInternet = lazy(() => import("@pages-fms/internet.jsx"));
+const FmsHttps = lazy(() => import("@pages-fms/https.jsx"));
+const FmsHttpsQuiz = lazy(() => import("@pages/fms/https-quiz.mdx"));
 const FmsInternetQuiz = lazy(() => import("@pages/fms/internet-quiz.mdx"));
 const FmsInternetStory = lazy(() => import("@pages/fms/internet-story.mdx"));
 const FmsJavascript = lazy(() => import("@pages/fms/javascript.mdx"));
 const FmsVerschluesselungQuiz = lazy(
   () => import("@pages/fms/verschluesselung-quiz.mdx"),
 );
-const FmsVPN = lazy(() => import("@pages/fms/vpn.mdx"));
+const FmsVPN = lazy(() => import("@pages-fms/vpn.jsx"));
 const FmsVPNQuiz = lazy(() => import("@pages/fms/vpn-quiz.mdx"));
 const FmsInternetKarte = lazy(() => import("@pages-fms/internet-karte.jsx"));
 const FmsPasswoerter = lazy(() => import("@pages-fms/passwoerter.jsx"));
@@ -442,6 +444,8 @@ export const routes = [
       { path: "/fms/internet-karte", element: <FmsInternetKarte /> },
       { path: "/fms/internet-story", element: <FmsInternetStory /> },
       { path: "/fms/internet-quiz", element: <FmsInternetQuiz /> },
+      { path: "/fms/https", element: <FmsHttps /> },
+      { path: "/fms/https-quiz", element: <FmsHttpsQuiz /> },
       { path: "/fms/vpn", element: <FmsVPN /> },
       { path: "/fms/vpn-quiz", element: <FmsVPNQuiz /> },
       { path: "/fms/verschluesselung", element: <FmsVerschluesselung /> },

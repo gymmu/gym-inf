@@ -1,6 +1,6 @@
 {
-  "title": "Internet Quiz",
-  "description": "Quiz zu den Grundlagen des Internets, Datenübertragung und Sicherheit",
+  "title": "Quiz: Das Internet",
+  "description": "Testen Sie Ihr Wissen über den Aufbau des Internets, Router, ISP und die Übertragung in Paketen.",
   "questions": [
     {
       "id": "q1",
@@ -27,44 +27,6 @@
     },
     {
       "id": "q2",
-      "type": "true-false",
-      "question": "Alle Daten im Internet werden standardmässig verschlüsselt übertragen.",
-      "answers": [
-        {
-          "text": "Wahr",
-          "correct": false
-        },
-        {
-          "text": "Falsch",
-          "correct": true
-        }
-      ]
-    },
-    {
-      "id": "q3",
-      "type": "multiple-choice",
-      "question": "Was bedeutet das 'S' in HTTPS?",
-      "answers": [
-        {
-          "text": "Server",
-          "correct": false
-        },
-        {
-          "text": "Secure",
-          "correct": true
-        },
-        {
-          "text": "Speed",
-          "correct": false
-        },
-        {
-          "text": "System",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "id": "q4",
       "type": "multiple-choice",
       "question": "In welche Teile werden Daten bei der Übertragung im Internet aufgeteilt?",
       "answers": [
@@ -87,60 +49,7 @@
       ]
     },
     {
-      "id": "q5",
-      "type": "true-false",
-      "question": "Ihr ISP (Internet Service Provider) kann sehen, welche Webseiten Sie besuchen.",
-      "answers": [
-        {
-          "text": "Wahr",
-          "correct": true
-        },
-        {
-          "text": "Falsch",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "id": "q6",
-      "type": "multiple-choice",
-      "question": "Wann sollten Sie besonders auf HTTPS achten?",
-      "answers": [
-        {
-          "text": "Nur beim Online-Banking",
-          "correct": false
-        },
-        {
-          "text": "Beim Einloggen und bei sensiblen Daten",
-          "correct": true
-        },
-        {
-          "text": "Nur auf unsicheren Webseiten",
-          "correct": false
-        },
-        {
-          "text": "Nie, HTTP ist auch sicher",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "id": "q7",
-      "type": "true-false",
-      "question": "In öffentlichen WLANs können andere Personen Ihren Datenverkehr abfangen.",
-      "answers": [
-        {
-          "text": "Wahr",
-          "correct": true
-        },
-        {
-          "text": "Falsch",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "id": "q8",
+      "id": "q3",
       "type": "multiple-choice",
       "question": "Was ist NAT (Network Address Translation)?",
       "answers": [
@@ -163,9 +72,69 @@
       ]
     },
     {
-      "id": "q9",
+      "id": "q4",
       "type": "true-false",
-      "question": "Mit HTTPS kann der ISP sehen, was Sie auf einer Webseite genau tun.",
+      "question": "Ihr ISP (Internet Service Provider) kann sehen, welche Webseiten Sie besuchen.",
+      "answers": [
+        {
+          "text": "Wahr",
+          "correct": true
+        },
+        {
+          "text": "Falsch",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Wie ist das Internet aufgebaut?",
+      "answers": [
+        {
+          "text": "Als Netzwerk aus vielen einzelnen Netzwerken, die über Router verbunden sind",
+          "correct": true
+        },
+        {
+          "text": "Als ein einziger grosser Zentralcomputer",
+          "correct": false
+        },
+        {
+          "text": "Als direkte Kabelverbindung von jedem Gerät zu jedem anderen",
+          "correct": false
+        },
+        {
+          "text": "Als Funknetz, das von einer Firma betrieben wird",
+          "correct": false
+        }
+      ],
+      "id": "q5"
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Wozu dient eine IP-Adresse?",
+      "answers": [
+        {
+          "text": "Sie ist die Adresse eines Geräts im Netz, damit Pakete zugestellt werden können",
+          "correct": true
+        },
+        {
+          "text": "Sie verschlüsselt die Daten eines Geräts",
+          "correct": false
+        },
+        {
+          "text": "Sie gibt an, wie schnell eine Internetverbindung ist",
+          "correct": false
+        },
+        {
+          "text": "Sie speichert die besuchten Webseiten",
+          "correct": false
+        }
+      ],
+      "id": "q6"
+    },
+    {
+      "type": "true-false",
+      "question": "Die Pakete einer Datei nehmen immer alle genau denselben Weg durch das Internet.",
       "answers": [
         {
           "text": "Wahr",
@@ -175,30 +144,8 @@
           "text": "Falsch",
           "correct": true
         }
-      ]
-    },
-    {
-      "id": "q10",
-      "type": "multiple-choice",
-      "question": "Wie erkennen Sie eine sichere HTTPS-Verbindung im Browser?",
-      "answers": [
-        {
-          "text": "An der grünen Adressleiste",
-          "correct": false
-        },
-        {
-          "text": "Am Vorhängeschloss-Symbol in der Adresszeile",
-          "correct": true
-        },
-        {
-          "text": "An der Geschwindigkeit der Webseite",
-          "correct": false
-        },
-        {
-          "text": "Am Logo der Webseite",
-          "correct": false
-        }
-      ]
+      ],
+      "id": "q7"
     }
   ]
 }

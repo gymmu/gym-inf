@@ -179,34 +179,6 @@ footer {
   stroke: var(--color-fg);
 }
 
-main section ol {
-  margin-left: 0px; /* Fügt einen linken Rand hinzu */
-  list-style-type: none; /* Entfernt die Standardnummerierung */
-  counter-reset: list-counter; /* Initialisiert den Zähler */
-
-  & > li {
-    padding-left: 1rem;
-    position: relative;
-  }
-
-  & > li::before {
-    content: counter(list-counter);
-    counter-increment: list-counter;
-    position: absolute;
-    left: -1.5rem;
-    top: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    line-height: 1.5rem;
-    border-radius: 50%;
-    background-color: var(--color-bg);
-    color: var(--color-fg);
-    text-align: center;
-    font-weight: bold; /* Fettgedruckte Nummerierung */
-    border: 2px solid var(--color-fg);
-  }
-}
-
 .pw-table {
   width: 100%;
   border: 2px solid var(--color-gray-light); /* Hellgrauer Rand */
