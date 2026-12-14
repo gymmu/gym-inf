@@ -22,7 +22,7 @@ import LearningGoals from "@components/LearningGoals.jsx";
 
 // YouTube-ID des Erklärvideos zu diesem Kapitel.
 // Solange sie leer ist, zeigt der Hero einen Platzhalter.
-const VIDEO_ID = "";
+const VIDEO_ID = "88URDtZKx9c";
 
 export default function FmsInternet() {
   return (
