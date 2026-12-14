@@ -3,17 +3,17 @@ import Turtle from "@/components/gym/Turtle/Turtle";
 import { toSegments, walkState } from "@/components/gym/TurtleWalk/TurtleWalk";
 import {
   CELL,
-  cellCenter,
-  chainPath,
   COLS,
   CURVE_LEVEL,
+  cellCenter,
+  chainPath,
   FIELD,
   FRAME,
   hitsFrame,
   hitsObstacle,
   makeMaze,
-  reachedGoal,
   ROWS,
+  reachedGoal,
 } from "./mazeLevel";
 import style from "./SvgPathMaze.module.css";
 
@@ -332,12 +332,17 @@ export default function SvgPathMaze({
 
               {/* Gitternetz der Zellen */}
               <g className={style.grid}>
-                {Array.from(
-                  { length: COLS - 1 },
-                  (_, i) => (i + 1) * CELL,
-                ).map((x) => (
-                  <line key={`v${x}`} x1={x} y1={0} x2={x} y2={FIELD.height} />
-                ))}
+                {Array.from({ length: COLS - 1 }, (_, i) => (i + 1) * CELL).map(
+                  (x) => (
+                    <line
+                      key={`v${x}`}
+                      x1={x}
+                      y1={0}
+                      x2={x}
+                      y2={FIELD.height}
+                    />
+                  ),
+                )}
                 {Array.from({ length: ROWS - 1 }, (_, i) => (i + 1) * CELL).map(
                   (y) => (
                     <line key={`h${y}`} x1={0} y1={y} x2={FIELD.width} y2={y} />
@@ -378,7 +383,6 @@ export default function SvgPathMaze({
                 cy={maze.start.y}
                 r="8"
               />
-
 
               {/* Hindernisse */}
               {maze.obstacles.map((obstacle) => {
@@ -493,8 +497,8 @@ export default function SvgPathMaze({
                   <>
                     <h3>🏆 Der Pfadmeister ist besiegt!</h3>
                     <p>
-                      Du hast dich durch {maze.number} Labyrinthe gefunden —
-                      mit {tries} Versuchen.
+                      Du hast dich durch {maze.number} Labyrinthe gefunden — mit{" "}
+                      {tries} Versuchen.
                     </p>
                     <button
                       type="button"
@@ -589,8 +593,8 @@ export default function SvgPathMaze({
             </li>
             {maze.requireCurve && (
               <li className={hasCurve ? style.good : style.bad}>
-                {hasCurve ? "✓" : "○"} Mindestens ein Bogen (<code>Q</code>{" "}
-                oder <code>C</code>) — durch die Schleuse führt keine Gerade
+                {hasCurve ? "✓" : "○"} Mindestens ein Bogen (<code>Q</code> oder{" "}
+                <code>C</code>) — durch die Schleuse führt keine Gerade
               </li>
             )}
             <li className={style.info}>
@@ -666,13 +670,13 @@ export default function SvgPathMaze({
 
           {maze.requireCurve && (
             <p className={style.help}>
-              Ab Labyrinth {CURVE_LEVEL} stellt der Pfadmeister{" "}
-              eine <strong>Schleuse</strong> auf: zwei Sperrmauern quer durchs
-              ganze Feld, deren <strong>Tore versetzt</strong> sind (gelb
-              markiert, mit Koordinaten). Pfadi muss durch das erste Tor, im
-              Gang dazwischen zur Seite <strong>schwingen</strong> und durch
-              das zweite Tor wieder hinaus — geradeaus geht das nie. Schreibe
-              darum mindestens ein <code>Q</code> in deine Weganweisung.
+              Ab Labyrinth {CURVE_LEVEL} stellt der Pfadmeister eine{" "}
+              <strong>Schleuse</strong> auf: zwei Sperrmauern quer durchs ganze
+              Feld, deren <strong>Tore versetzt</strong> sind (gelb markiert,
+              mit Koordinaten). Pfadi muss durch das erste Tor, im Gang
+              dazwischen zur Seite <strong>schwingen</strong> und durch das
+              zweite Tor wieder hinaus — geradeaus geht das nie. Schreibe darum
+              mindestens ein <code>Q</code> in deine Weganweisung.
             </p>
           )}
         </div>

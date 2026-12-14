@@ -1,0 +1,920 @@
+/* ═══════════════════════════════════════════════════════════════
+   SharedChannel
+   Feste Bühne (1120 × 630), die als Ganzes skaliert wird — gleicher
+   Rahmen wie RequestJourney und PacketSplit.
+   ═══════════════════════════════════════════════════════════════ */
+
+.host {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: var(--color-bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scaler {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  width: 1120px;
+  height: 630px;
+  box-sizing: border-box;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* ─── Kopfzeile ─────────────────────────────────────────────── */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.question {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-yellow);
+  border-radius: 8px;
+  padding: 0 14px;
+}
+
+.question p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-fg);
+}
+
+.questionMark {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  color: var(--color-bg-dark);
+  font-weight: 700;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+}
+
+.fsHint {
+  flex: 0 0 auto;
+  color: var(--color-gray);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.fsBtn {
+  flex: 0 0 auto;
+  height: 100%;
+  background: var(--color-bg-light);
+  color: var(--color-blue);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.fsBtn:hover {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+  color: var(--color-bg-dark);
+}
+
+/* ─── Schrittleiste ─────────────────────────────────────────── */
+.stepBar {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.stepBar li {
+  margin: 0;
+}
+
+.stepDot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--color-bg-lighter);
+  background: var(--color-bg-light);
+  color: var(--color-gray);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.stepDot:hover {
+  border-color: var(--color-yellow);
+  color: var(--color-fg);
+}
+
+.stepDotDone {
+  color: var(--color-green);
+  border-color: var(--color-green);
+}
+
+.stepDotActive {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg-dark);
+}
+
+/* ─── Schrittkopf ───────────────────────────────────────────── */
+.stepHead {
+  height: 58px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.stepHead h4 {
+  margin: 0 0 2px;
+  color: var(--color-yellow);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.stepHead p {
+  margin: 0;
+  color: var(--color-fg);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+/* ─── Bühne ─────────────────────────────────────────────────── */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+/* ─── Geräte ────────────────────────────────────────────────── */
+
+.deviceIcon {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+/* ─── Schritt 1: Bits werden in die Leitung geschoben ──────── */
+.tuneRow {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 250px 1fr 250px;
+  align-items: stretch;
+  gap: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  background: var(--color-bg);
+  padding: 10px 12px;
+}
+
+/* ─── Zeitfenster der Leitung ───────────────────────────────── */
+.laneBox {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  background: var(--color-bg);
+  padding: 6px 10px 8px;
+}
+
+.laneLabel {
+  color: var(--color-gray);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.playhead {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--color-fg);
+  pointer-events: none;
+}
+
+.verdictOk,
+.verdictBad {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.verdictOk {
+  color: var(--color-green);
+}
+
+.verdictBad {
+  color: var(--color-red);
+}
+
+.dialRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.dialLabel {
+  color: var(--color-gray);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.choice:hover {
+  border-color: var(--color-yellow);
+}
+
+.choiceActive {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg-dark);
+  font-weight: 700;
+}
+
+.choiceSize {
+  opacity: 0.8;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.screen {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  background: var(--color-bg);
+  padding: 4px 12px;
+}
+
+.screenLabel {
+  color: var(--color-gray);
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.screenBits {
+  font-family: monospace;
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: var(--color-yellow);
+}
+
+.screenOk {
+  color: var(--color-green);
+  font-family: monospace;
+  font-size: 17px;
+  letter-spacing: 2px;
+}
+
+.screenBad {
+  color: var(--color-red);
+  font-family: monospace;
+  font-size: 17px;
+  letter-spacing: 2px;
+}
+
+.screenWait {
+  color: var(--color-gray);
+  font-size: 12.5px;
+}
+
+/* ─── Schritt 3: Zeitachse der Leitungsbelegung ─────────────── */
+.track {
+  position: relative;
+  height: 34px;
+  margin-top: 4px;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-bg-dark) 0 calc(100% / 28),
+    var(--color-bg) calc(100% / 28) calc(200% / 28)
+  );
+  overflow: hidden;
+}
+
+.block {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--c);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c) 35%, transparent);
+  color: var(--color-fg);
+  font-family: monospace;
+  font-size: 12px;
+  transition: opacity 0.12s linear;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-yellow);
+}
+
+.waitOk {
+  color: var(--color-green);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.waitBad {
+  color: var(--color-red);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ─── Knöpfe / Navigation ───────────────────────────────────── */
+.btn {
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.navCount {
+  color: var(--color-gray);
+  font-size: 14px;
+}
+
+/* ─── Topologie: Clients — Leitung — Server ─────────────────── */
+.topo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  background: var(--color-bg);
+  padding: 10px 12px;
+}
+
+.clientCol {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.client {
+  flex: 1 1 0;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 8px;
+  background: var(--color-bg-dark);
+  padding: 6px 10px;
+  transition: all 0.15s;
+}
+
+.clientActive {
+  border-color: var(--c);
+  background: var(--color-bg-light);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.clientWaiting {
+  opacity: 0.55;
+}
+
+.clientHead {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.clientHead strong {
+  color: var(--c, var(--color-fg));
+  font-size: 14px;
+}
+
+.clientState {
+  color: var(--color-gray);
+  font-size: 11.5px;
+}
+
+.bufferLabel {
+  color: var(--color-gray);
+  font-size: 11.5px;
+}
+
+/* Bit-Chips im Sendepuffer */
+.chipRow {
+  display: flex;
+  gap: 3px;
+}
+
+.chipBit {
+  flex: 0 0 22px;
+  text-align: center;
+  border: 1px solid var(--c, var(--color-bg-lighter));
+  border-radius: 4px;
+  padding: 1px 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: monospace;
+  font-size: 12.5px;
+}
+
+.chipSent {
+  opacity: 0.3;
+  border-style: dashed;
+}
+
+.chipDim {
+  opacity: 0.6;
+}
+
+/* Fortschrittsbalken (Schritt 4) */
+.buffer {
+  position: relative;
+  height: 16px;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 4px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.bufferFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--c) 55%, transparent);
+  transition: width 0.1s linear;
+}
+
+.bufferPct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-fg);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+/* Stichleitungen */
+.stubCol {
+  flex: 0 0 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stubRow {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+}
+
+.stub {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-bg-lighter);
+  transition: all 60ms linear;
+}
+
+.stubOn {
+  background: var(--c, var(--color-yellow));
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--c, var(--color-yellow)) 60%, transparent);
+}
+
+.stubClash {
+  background: var(--color-red);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-red) 60%, transparent);
+}
+
+/* Gemeinsame Leitung (Rückgrat) */
+.spine {
+  flex: 0 0 6px;
+  border-radius: 3px;
+  background: var(--color-bg-lighter);
+  transition: all 60ms linear;
+}
+
+.spineOn {
+  background: var(--c, var(--color-yellow));
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--c, var(--color-yellow)) 60%, transparent);
+}
+
+.spineClash {
+  background: var(--color-red);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-red) 55%, transparent);
+}
+
+/* Strecke zum Server */
+.linkCol {
+  /* wächst mit, damit der Server ganz rechts am Rand steht */
+  flex: 1 1 auto;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.link {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-bg-lighter);
+  transition: all 60ms linear;
+}
+
+.linkOn {
+  background: var(--c, var(--color-yellow));
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--c, var(--color-yellow)) 60%, transparent);
+}
+
+.linkClash {
+  background: var(--color-red);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-red) 55%, transparent);
+}
+
+.wireState {
+  color: var(--color-gray);
+  font-family: monospace;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* Server */
+.serverCol {
+  flex: 0 0 260px;
+  display: flex;
+  align-items: stretch;
+}
+
+.server {
+  flex: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border: 1.5px solid var(--color-gray);
+  border-radius: 8px;
+  background: var(--color-bg-dark);
+  padding: 8px 12px;
+  --c: var(--color-fg);
+}
+
+.srvOk {
+  color: var(--color-green);
+  font-size: 12.5px;
+}
+
+.srvWait {
+  color: var(--color-gray);
+  font-size: 12.5px;
+}
+
+/* ─── Schritt 1: Schiebe-Leitung ───────────────────────────── */
+.rail {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 4px;
+}
+
+.railLabel {
+  color: var(--color-gray);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.railHint {
+  color: var(--color-gray);
+  font-size: 11.5px;
+}
+
+.readOk {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.readBad {
+  border-color: var(--color-red);
+  color: var(--color-red);
+  background: color-mix(in srgb, var(--color-red) 18%, transparent);
+}
+
+/* ─── Schritt 1: Sendepuffer, der sich hinausschiebt ───────── */
+.queue {
+  position: relative;
+  width: 200px;
+  height: 30px;
+  overflow: hidden;
+  border: 1px solid var(--color-bg-lighter);
+  border-right: 3px solid var(--c);
+  border-radius: 5px 0 0 5px;
+  background: var(--color-bg);
+}
+
+.queueBit {
+  position: absolute;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.queueOn {
+  background: var(--color-yellow);
+  color: var(--color-bg-dark);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-yellow) 60%, transparent);
+}
+
+.queueOff {
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  color: var(--color-gray);
+}
+
+/* Die Leitung selbst: blinkt im Takt des Bits, das gerade anliegt. */
+.lineBar {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--color-bg-dark);
+  border: 2px solid var(--color-bg-lighter);
+  color: var(--color-gray);
+  font-family: monospace;
+  font-size: 13px;
+  transition: all 60ms linear;
+}
+
+.lineBarOn {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg-dark);
+  font-weight: 700;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-yellow) 55%, transparent);
+}
+
+.lineBarText {
+  letter-spacing: 0.04em;
+}
+
+/* Das «Auge» des Servers blinkt bei jeder Abtastung. */
+.eye {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-bg-lighter);
+  transition: all 60ms linear;
+}
+
+.eyeOk {
+  border: 1px solid var(--color-green);
+}
+
+.eyeBad {
+  border: 1px solid var(--color-red);
+}
+
+.eyeFlash.eyeOk {
+  background: var(--color-green);
+  box-shadow: 0 0 12px var(--color-green);
+}
+
+.eyeFlash.eyeBad {
+  background: var(--color-red);
+  box-shadow: 0 0 12px var(--color-red);
+}
+
+/* ─── Untere Zeile: Zeitachse + Wartezeiten ────────────────── */
+.bottomRow {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.waitPanel {
+  flex: 0 0 210px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  background: var(--color-bg);
+  padding: 6px 10px;
+}
+
+.waitLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-gray);
+  font-size: 12.5px;
+}
+
+.waitLine i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.waitLine b {
+  margin-left: auto;
+  font-family: monospace;
+}
+
+/* ─── Fazitbox mit fester Höhe (das Layout darf nicht springen) */
+.clientInline {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.clientInline .clientHead {
+  flex: 0 0 104px;
+}
+
+/* Im kompakten Modus zeigt der Rahmen den Zustand — Text würde nur stören. */
+.clientInline .clientState {
+  display: none;
+}
+
+.clientInline .buffer {
+  flex: 1 1 auto;
+  min-width: 60px;
+}
+
+.jobLabel {
+  flex: 0 0 auto;
+  color: var(--color-gray);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.noteBox {
+  flex: 0 0 auto;
+  margin: 0;
+  box-sizing: border-box;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-bg-lighter);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: var(--color-bg);
+  padding: 6px 12px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.noteNeutral {
+  border-left-color: var(--color-gray);
+  color: var(--color-fg);
+}
+
+.noteOk {
+  border-left-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.noteBad {
+  border-left-color: var(--color-red);
+  color: var(--color-red);
+}

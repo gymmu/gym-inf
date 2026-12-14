@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import useStageFullscreen from "../useStageFullscreen";
 import style from "./OsiLayers.module.css";
 
 /**
@@ -223,9 +224,14 @@ function Stack({ activeId, doneIds, side, onPick, direction }) {
 // ─── Hauptkomponente ──────────────────────────────────────────
 export default function OsiLayers() {
   const [stepIdx, setStepIdx] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
   const [scale, setScale] = useState(1);
-  const [host, setHost] = useState(null);
+
+  const { fullscreen, setFullscreen, setAnchor, setOverlay, host, flowStyle } =
+    useStageFullscreen({
+      steps: STEPS.length,
+      stepIdx,
+      onStep: setStepIdx,
+    });
 
   const step = STEPS[stepIdx];
 
@@ -250,25 +256,6 @@ export default function OsiLayers() {
     ro.observe(host);
     return () => ro.disconnect();
   }, [host, fullscreen]);
-
-  // ─── Tastatur im Vollbild ───────────────────────────────────
-  useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") setFullscreen(false);
-      if (e.key === "ArrowRight" || e.key === " ") {
-        e.preventDefault();
-        go(1);
-      }
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [fullscreen, go]);
 
   // ─── Zustand der Säule ──────────────────────────────────────
   const layer = step.kind === "down" ? byId(step.layer) : null;
@@ -296,6 +283,11 @@ export default function OsiLayers() {
             Webseite aufrufen?
           </p>
         </div>
+        {fullscreen && (
+          <span className={style.fsHint}>
+            ← → Schritte · 1–9 direkt · Bild ↓ nächste Grafik
+          </span>
+        )}
         <button
           type="button"
           className={style.fsBtn}
@@ -586,18 +578,16 @@ export default function OsiLayers() {
     </div>
   );
 
-  if (fullscreen) {
-    return createPortal(
-      <div className={style.overlay} ref={setHost}>
-        {frame}
-      </div>,
-      document.body,
-    );
-  }
-
   return (
-    <div className={style.host} ref={setHost}>
-      {frame}
+    <div className={style.host} ref={setAnchor} style={flowStyle}>
+      {fullscreen
+        ? createPortal(
+            <div className={style.overlay} ref={setOverlay}>
+              {frame}
+            </div>,
+            document.body,
+          )
+        : frame}
     </div>
   );
 }

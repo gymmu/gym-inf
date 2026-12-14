@@ -1,8 +1,8 @@
 import { Editor } from "@monaco-editor/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SvgSource } from "@/components/gym/SvgCode/SvgCode";
-import style from "./SvgChallenge.module.css";
 import { usesAbsolute, usesRelative } from "./pathCompare.js";
+import style from "./SvgChallenge.module.css";
 import { compareSvg, scanShapes } from "./svgCompare";
 import { setupSvgLanguage } from "./svgMonaco";
 

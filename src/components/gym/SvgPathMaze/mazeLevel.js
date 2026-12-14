@@ -160,12 +160,15 @@ function bowFeature(col, row) {
   const p0 = [a.x, a.y];
   const p1 = [b.x, b.y];
   // Kontrollpunkt so legen, dass die Kurve wirklich durch `mid` geht.
-  const c = [
-    2 * mid.x - (p0[0] + p1[0]) / 2,
-    2 * mid.y - (p0[1] + p1[1]) / 2,
-  ];
+  const c = [2 * mid.x - (p0[0] + p1[0]) / 2, 2 * mid.y - (p0[1] + p1[1]) / 2];
 
-  return [chain(sample((t) => quadPoint(p0, c, p1, t)), 9, "Felsbogen")];
+  return [
+    chain(
+      sample((t) => quadPoint(p0, c, p1, t)),
+      9,
+      "Felsbogen",
+    ),
+  ];
 }
 
 /** Schlangenmauer: S-förmige Wand. */
@@ -313,10 +316,7 @@ const PROBE = 4;
 const GRID_COLS = Math.floor(FIELD.width / PROBE);
 const GRID_ROWS = Math.floor(FIELD.height / PROBE);
 
-const probePoint = (gx, gy) => [
-  gx * PROBE + PROBE / 2,
-  gy * PROBE + PROBE / 2,
-];
+const probePoint = (gx, gy) => [gx * PROBE + PROBE / 2, gy * PROBE + PROBE / 2];
 
 /** Leeres Raster: nur der Rahmen ist blockiert. */
 function emptyGrid() {

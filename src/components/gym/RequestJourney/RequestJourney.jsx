@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import useStageFullscreen from "../useStageFullscreen";
 import style from "./RequestJourney.module.css";
 
 /**
@@ -280,12 +281,17 @@ function Packet({ text, from, to, color, label, max }) {
 // ─── Hauptkomponente ──────────────────────────────────────────
 export default function RequestJourney() {
   const [stepIdx, setStepIdx] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
   const [routeIdx, setRouteIdx] = useState(() => pickRoute(-1));
   const [playId, setPlayId] = useState(0);
   const [progress, setProgress] = useState(0);
   const [scale, setScale] = useState(1);
-  const [host, setHost] = useState(null);
+
+  const { fullscreen, setFullscreen, setAnchor, setOverlay, host, flowStyle } =
+    useStageFullscreen({
+      steps: STEPS.length,
+      stepIdx,
+      onStep: setStepIdx,
+    });
 
   const rafRef = useRef(null);
   const startRef = useRef(null);
@@ -357,25 +363,6 @@ export default function RequestJourney() {
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
-  // ─── Tastatur im Vollbild ───────────────────────────────────
-  useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") setFullscreen(false);
-      if (e.key === "ArrowRight" || e.key === " ") {
-        e.preventDefault();
-        go(1);
-      }
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [fullscreen, go]);
-
   // ─── Paketposition ──────────────────────────────────────────
   const from = outbound ? PC : SERVER;
   const dest = outbound ? SERVER : PC;
@@ -403,6 +390,11 @@ export default function RequestJourney() {
             meinen Bildschirm?
           </p>
         </div>
+        {fullscreen && (
+          <span className={style.fsHint}>
+            ← → Schritte · 1–9 direkt · Bild ↓ nächste Grafik
+          </span>
+        )}
         <button
           type="button"
           className={style.fsBtn}
@@ -876,18 +868,16 @@ export default function RequestJourney() {
     </div>
   );
 
-  if (fullscreen) {
-    return createPortal(
-      <div className={style.overlay} ref={setHost}>
-        {frame}
-      </div>,
-      document.body,
-    );
-  }
-
   return (
-    <div className={style.host} ref={setHost}>
-      {frame}
+    <div className={style.host} ref={setAnchor} style={flowStyle}>
+      {fullscreen
+        ? createPortal(
+            <div className={style.overlay} ref={setOverlay}>
+              {frame}
+            </div>,
+            document.body,
+          )
+        : frame}
     </div>
   );
 }

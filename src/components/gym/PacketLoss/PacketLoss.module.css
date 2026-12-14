@@ -1,0 +1,355 @@
+/* ═══════════════════════════════════════════════════════════════
+   PacketLoss — Handschlag, Uhren, Verlust, Nachsenden, Reihenfolge
+   ═══════════════════════════════════════════════════════════════ */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.map {
+  width: 100%;
+  flex: 0 0 auto;
+  height: 264px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+/* ─── Panels ────────────────────────────────────────────────── */
+.panel {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.titleNote {
+  color: var(--color-gray);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ─── Senderliste ───────────────────────────────────────────── */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 22px 54px 132px 1fr;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-left: 3px solid var(--c, var(--color-blue));
+  border-radius: 5px;
+  padding: 2px 8px;
+  min-height: 25px;
+}
+
+.rowDone {
+  border-color: var(--color-green);
+  border-left-color: var(--c, var(--color-green));
+}
+
+.rowLate {
+  border-color: var(--color-red);
+  border-left-color: var(--color-red);
+}
+
+.rowNr {
+  color: var(--c, var(--color-blue));
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rowText {
+  font-family: monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-fg);
+  white-space: pre;
+}
+
+.rowTimer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timerBar {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-bg-lighter);
+  overflow: hidden;
+}
+
+.timerFill {
+  display: block;
+  height: 100%;
+  background: var(--color-yellow);
+}
+
+.timerFillLate {
+  background: var(--color-red);
+}
+
+.timerText {
+  color: var(--color-yellow);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: right;
+}
+
+.timerTextDone {
+  color: var(--color-red);
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 42px;
+  text-align: right;
+}
+
+.waitText {
+  color: var(--color-gray);
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+.ack {
+  color: var(--color-green);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rowStatus {
+  color: var(--color-gray);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusLate {
+  color: var(--color-red);
+  font-weight: 700;
+}
+
+/* ─── Empfänger: Eingang ────────────────────────────────────── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-content: flex-start;
+  min-height: 56px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--color-bg);
+  border: 1px solid var(--c, var(--color-blue));
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+
+.chipPos {
+  color: var(--color-gray);
+  font-size: 10.5px;
+}
+
+.chipNr {
+  color: var(--c, var(--color-blue));
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chipText {
+  font-family: monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-fg);
+  white-space: pre;
+}
+
+.bufferTitle {
+  color: var(--color-gray);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.buffer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+}
+
+.cellFull {
+  border-color: var(--c, var(--color-blue));
+}
+
+.cellGap {
+  border-style: dashed;
+  border-color: var(--color-red);
+}
+
+.cellNr {
+  color: var(--c, var(--color-blue));
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cellGap .cellNr {
+  color: var(--color-red);
+}
+
+.cellText {
+  font-family: monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-fg);
+  white-space: pre;
+}
+
+.cellGap .cellText {
+  color: var(--color-red);
+}
+
+/* ─── Ankunftsreihenfolge (Schritt 4) ───────────────────────── */
+/* ─── Timeline (Schritt 3) ──────────────────────────────────── */
+/* ─── Ergebnis ──────────────────────────────────────────────── */
+.result,
+.resultBroken {
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: var(--color-bg);
+  border-radius: 6px;
+  padding: 7px 9px;
+  text-align: center;
+}
+
+.result {
+  color: var(--color-green);
+  border: 1px solid var(--color-green);
+}
+
+.resultBroken {
+  color: var(--color-red);
+  border: 1px dashed var(--color-red);
+}
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn {
+  flex: 0 0 auto;
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.speed {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.speedBtn {
+  background: var(--color-bg-light);
+  color: var(--color-gray);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.speedBtn:hover {
+  color: var(--color-fg);
+}
+
+.speedBtnOn {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg-dark);
+  font-weight: 700;
+}

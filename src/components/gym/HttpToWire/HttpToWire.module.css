@@ -1,0 +1,493 @@
+/* ═══════════════════════════════════════════════════════════════
+   HttpToWire — von der HTTP-Anfrage zum Rahmen auf der Leitung
+   ═══════════════════════════════════════════════════════════════ */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+
+.packetCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ─── Schalen (Header um den Inhalt) ────────────────────────── */
+.shell {
+  border: 2px solid var(--c);
+  border-radius: 10px;
+  padding: 8px 10px 10px;
+  background: color-mix(in srgb, var(--c) 8%, var(--color-bg));
+  transition: box-shadow 0.2s;
+}
+
+.shellActive {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.shellHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.shellName {
+  color: var(--c);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.shellLayer {
+  color: var(--color-gray);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.shellSize {
+  margin-left: auto;
+  color: var(--c);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.shellFields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: var(--color-bg-dark);
+  color: var(--color-fg);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.chip b {
+  color: var(--c);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shellBody {
+  min-width: 0;
+}
+
+/* ─── Kern: die HTTP-Nachricht ──────────────────────────────── */
+.core {
+  border: 2px solid var(--color-red);
+  border-radius: 8px;
+  background: var(--color-bg-dark);
+  padding: 8px 10px 10px;
+}
+
+.coreHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.coreName {
+  color: var(--color-red);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.coreLayer {
+  color: var(--color-gray);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.coreSize {
+  margin-left: auto;
+  color: var(--color-red);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-family: monospace;
+  font-size: 15px;
+  color: var(--color-fg);
+}
+
+.reqLine {
+  white-space: pre;
+}
+
+.reqLine:last-child {
+  color: var(--color-gray);
+  font-style: italic;
+}
+
+/* ─── Hex-Ansicht ───────────────────────────────────────────── */
+.hex {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.hexRow {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.hexOff {
+  color: var(--color-gray);
+}
+
+.hexCells {
+  display: flex;
+  gap: 3px;
+}
+
+.hexCell {
+  color: var(--color-yellow);
+}
+
+.hexEmpty {
+  color: var(--color-bg-lighter);
+}
+
+.hexText {
+  display: flex;
+  margin-left: auto;
+}
+
+.hexChar {
+  display: inline-block;
+  width: 10px;
+  text-align: center;
+  color: var(--color-aqua);
+  white-space: pre;
+}
+
+/* ─── Bits ──────────────────────────────────────────────────── */
+.bitStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.bit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--color-bg-light);
+  color: var(--color-gray);
+  animation: wire 2.4s linear infinite;
+}
+
+.bitOn {
+  background: var(--color-bg-lighter);
+  color: var(--color-yellow);
+}
+
+.bitRest {
+  margin-left: 8px;
+  color: var(--color-gray);
+  font-size: 12px;
+}
+
+@keyframes wire {
+  0%,
+  88% {
+    filter: none;
+  }
+  94% {
+    filter: brightness(2.1);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+/* ─── Grössenbalken ─────────────────────────────────────────── */
+.sizeBar {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.sizePart {
+  flex-basis: 0;
+  min-width: 0;
+  border: 1px solid var(--c);
+  border-radius: 5px;
+  padding: 5px 6px;
+  background: color-mix(in srgb, var(--c) 14%, var(--color-bg));
+  color: var(--c);
+  font-family: monospace;
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sizeTotal {
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  color: var(--color-fg);
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ─── Seitenspalte ──────────────────────────────────────────── */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panelTitle {
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.list li {
+  margin: 0 0 4px;
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fieldList li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+}
+
+.fName {
+  color: var(--color-yellow);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.fValue {
+  color: var(--color-fg);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.fWhy {
+  grid-column: 1 / -1;
+  color: var(--color-gray);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.math {
+  border-top: 1px dashed var(--color-bg-lighter);
+  padding-top: 7px;
+  color: var(--color-green);
+  font-family: monospace;
+  font-size: 12.5px;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* ─── Schicht-Anzeige ───────────────────────────────────────── */
+.stackHint {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stackItem {
+  border-left: 3px solid var(--color-bg-lighter);
+  padding: 3px 8px;
+  color: var(--color-gray);
+  font-size: 12px;
+}
+
+.stackDone {
+  border-left-color: var(--color-green);
+  color: var(--color-fg);
+}
+
+.stackHere {
+  border-left-color: var(--color-yellow);
+  background: var(--color-bg-light);
+  color: var(--color-yellow);
+  font-weight: 700;
+}
+
+.outlook {
+  margin: 0;
+  border-left: 2px solid var(--color-yellow);
+  padding-left: 8px;
+  color: var(--color-yellow);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ─── Noch nicht behandelte Schicht: gestrichelt ────────────── */
+.shellDashed {
+  border-style: dashed;
+}
+
+.soonTag {
+  border: 1px dashed var(--c);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--c);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Schritt «hops»: wer packt wie tief aus? ───────────────── */
+.hopRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.hopCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hopArrow {
+  position: absolute;
+  top: 70px;
+  left: -17px;
+  color: var(--color-gray);
+  font-size: 18px;
+}
+
+.hopHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hopIcon {
+  font-size: 22px;
+}
+
+.hopName {
+  color: var(--color-fg);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hopStack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hopLayer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  border: 2px solid var(--c);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: color-mix(in srgb, var(--c) 14%, var(--color-bg));
+  color: var(--c);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.hopLayer i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.hopOpen {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.hopDashed {
+  border-style: dashed;
+}
+
+.hopClosed {
+  border-color: var(--color-bg-lighter);
+  background: var(--color-bg-dark);
+  color: var(--color-gray);
+}
+
+.hopWhat {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 12px;
+  line-height: 1.4;
+}

@@ -87,6 +87,13 @@
   place-items: center;
 }
 
+.fsHint {
+  flex: 0 0 auto;
+  color: var(--color-gray);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .fsBtn {
   flex: 0 0 auto;
   height: 100%;

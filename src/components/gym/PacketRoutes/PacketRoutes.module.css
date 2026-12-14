@@ -1,0 +1,223 @@
+/* ═══════════════════════════════════════════════════════════════
+   PacketRoutes — verschiedene Wege, falsche Reihenfolge
+   ═══════════════════════════════════════════════════════════════ */
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  height: 100%;
+  align-items: start;
+}
+
+.mapLayout {
+  display: grid;
+  grid-template-columns: 1fr 318px;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.mapCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.map {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+}
+
+.mapFoot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* ─── Panels ────────────────────────────────────────────────── */
+.panel {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panelTitle {
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sectionLabel {
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.list li {
+  margin: 0 0 4px;
+}
+
+/* ─── Nachricht & Stücke ────────────────────────────────────── */
+.bigText {
+  font-family: monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--color-yellow);
+  background: var(--color-bg);
+  border: 1px dashed var(--color-yellow);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.chunkRow,
+.sortedRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chunk {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--color-bg);
+  border: 2px solid var(--c, var(--color-blue));
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-width: 82px;
+}
+
+.chunkGhost {
+  opacity: 0.35;
+}
+
+.chunkNr {
+  color: var(--c, var(--color-blue));
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chunkText {
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-fg);
+  white-space: pre;
+}
+
+/* ─── Eingangspuffer ────────────────────────────────────────── */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slot {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 34px;
+  box-sizing: border-box;
+  background: var(--color-bg);
+  border: 1px dashed var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+
+.slotFull {
+  border-style: solid;
+  border-color: var(--c, var(--color-blue));
+}
+
+.via {
+  margin-left: auto;
+  color: var(--color-gray);
+  font-size: 11px;
+}
+
+.waiting {
+  color: var(--color-gray);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.result {
+  font-family: monospace;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--color-green);
+  background: var(--color-bg);
+  border: 1px solid var(--color-green);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+/* ─── Button ────────────────────────────────────────────────── */
+.btn {
+  flex: 0 0 auto;
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}

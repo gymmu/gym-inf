@@ -5,10 +5,10 @@ Alle Figuren (Biit, Professor ASCII, DEC, HEX …) folgen dem gleichen Aufbau.
 
 ## Varianten
 
-| Variante          | Verhalten                                                          |
-| ----------------- | ------------------------------------------------------------------ |
+| Variante          | Verhalten                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
 | `variant="large"` | Augen folgen dem Cursor, Figur schläft ein, wenn der Cursor die Seite verlässt, plus unregelmässiges Blinzeln. |
-| `variant="small"` | nur unregelmässiges Blinzeln (leichtgewichtig, z. B. inline im Text). |
+| `variant="small"` | nur unregelmässiges Blinzeln (leichtgewichtig, z. B. inline im Text).                                          |
 
 ## Verwendung
 
@@ -30,7 +30,7 @@ import Character from "@/components/gym/Character/Character";
 
 <Character
   text="UTF"
-  fill="#d79921"                                   // Vollfarbe (ohne Farbverlauf)
+  fill="#d79921" // Vollfarbe (ohne Farbverlauf)
   // oder: gradient={[{ offset: "0%", color: "#83a598" }, { offset: "100%", color: "#458588" }]}
   geometry={{ fontSize: 56, charSpacing: 34, eyeSpacing: 32, paddingX: 50 }}
   variant="large"

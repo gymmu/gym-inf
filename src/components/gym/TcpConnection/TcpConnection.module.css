@@ -1,0 +1,209 @@
+/* ═══════════════════════════════════════════════════════════════
+   TcpConnection — Verbindungsaufbau und Bestätigungen
+   ═══════════════════════════════════════════════════════════════ */
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  height: 100%;
+  align-items: start;
+}
+
+.diaLayout {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.dia {
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* ─── Panels ────────────────────────────────────────────────── */
+.panel {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panelTitle {
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.seq {
+  color: var(--color-gray);
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+
+.say {
+  margin: 0;
+  color: var(--color-yellow);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.muted code,
+.list code {
+  color: var(--color-aqua);
+  font-size: 13px;
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.list li {
+  margin: 0 0 4px;
+}
+
+/* ─── Schritt 1: das Problem ────────────────────────────────── */
+.blindBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-bg-dark);
+  border: 1px dashed var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 14px 20px;
+}
+
+.blindDevice {
+  font-size: 34px;
+}
+
+.blindFlight {
+  font-size: 24px;
+  animation: fly 2.6s ease-in-out infinite;
+}
+
+.handshakeIcon {
+  font-size: 28px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes fly {
+  0% {
+    transform: translateX(-80px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(80px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110px);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* ─── Bestätigte Stücke ─────────────────────────────────────── */
+.chunkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chunk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--color-gray);
+}
+
+.chunk b {
+  background: var(--color-bg-lighter);
+  color: var(--color-fg);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+.chunk i {
+  font-style: normal;
+  color: var(--color-gray);
+}
+
+.chunkOk {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.chunkOk i {
+  color: var(--color-green);
+}
+
+/* ─── Button ────────────────────────────────────────────────── */
+.btn {
+  align-self: flex-start;
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}

@@ -1,0 +1,272 @@
+/* ═══════════════════════════════════════════════════════════════
+   UdpStream — «Fire and Forget» im Netzplan
+   ═══════════════════════════════════════════════════════════════ */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.map {
+  width: 100%;
+  flex: 0 0 auto;
+  height: 264px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+/* ─── Panels ────────────────────────────────────────────────── */
+.panel {
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--color-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.titleNote {
+  color: var(--color-gray);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ─── Leitsatz ──────────────────────────────────────────────── */
+.motto {
+  margin: 0;
+  text-align: center;
+  color: var(--color-orange);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(254, 128, 25, 0.35);
+  animation: flare 2.4s ease-in-out infinite;
+}
+
+.mottoSub {
+  margin: 0;
+  text-align: center;
+  color: var(--color-yellow);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes flare {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* ─── Zahlen ────────────────────────────────────────────────── */
+.statRow {
+  display: flex;
+  gap: 8px;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 5px 4px;
+}
+
+.stat b {
+  color: var(--color-fg);
+  font-size: 17px;
+  font-family: monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+  color: var(--color-gray);
+  font-size: 11px;
+}
+
+/* ─── Gedächtnis des Senders ────────────────────────────────── */
+.memory {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--color-bg);
+  border: 1px dashed var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.memoryLabel {
+  color: var(--color-gray);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.memoryEmpty {
+  color: var(--color-red);
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ─── Empfängerpuffer ───────────────────────────────────────── */
+.buffer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  border-radius: 5px;
+  padding: 0 4px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-bg-lighter);
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-gray);
+}
+
+.cellWait {
+  opacity: 0.35;
+}
+
+.cellFly {
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+}
+
+.cellFull {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.cellGap {
+  border-style: dashed;
+  border-color: var(--color-red);
+  color: var(--color-red);
+}
+
+/* ─── Vergleich ─────────────────────────────────────────────── */
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--color-bg-lighter);
+  padding-top: 8px;
+}
+
+.tcp {
+  color: var(--color-green);
+}
+
+.udp {
+  color: var(--color-orange);
+}
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn {
+  flex: 0 0 auto;
+  background: var(--color-bg-light);
+  color: var(--color-fg);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.speed {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.speedBtn {
+  background: var(--color-bg-light);
+  color: var(--color-gray);
+  border: 1px solid var(--color-bg-lighter);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.speedBtn:hover {
+  color: var(--color-fg);
+}
+
+.speedBtnOn {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg-dark);
+  font-weight: 700;
+}
